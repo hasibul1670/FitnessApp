@@ -1,0 +1,157 @@
+"""Render the offline CN gallery previews and review sheet."""
+import hashlib
+import json
+from pathlib import Path
+
+from PIL import Image, ImageColor, ImageDraw, ImageFont
+
+STUDIO = Path(__file__).resolve().parents[1]
+ROOT = STUDIO.parent
+ASSETS = ROOT / "app/src/main/assets/watchfaces"
+SIZE = (212, 520)
+SCALE = 2
+COLLECTIONS = {"D": "dark", "W": "white", "F": "fitness"}
+LABELS = dict(steps="STEPS", calories="KCAL", heart="HEART RATE",
+              oxygen="SpO₂", battery="BATTERY", distance="DISTANCE")
+FONT = "DejaVuSans"  # Pillow finds the installed font on Linux.
+FONT_DIR = ROOT / "watchface-studio/fonts"
+
+
+def font(size, bold=False):
+    filename = FONT + ("-Bold.ttf" if bold else ".ttf")
+    local = FONT_DIR / filename
+    return ImageFont.truetype(str(local) if local.exists() else filename, size)
+
+
+def render(background, foreground, accent, layout, metrics, time="10:08", values=None):
+    converted = [ImageColor.getrgb("#" + value) for value in (background, foreground, accent)]
+    bg, fg, ink = converted
+    line = tuple(round(a * .74 + b * .26) for a, b in zip(bg, fg))
+    image = Image.new("RGB", tuple(v * SCALE for v in SIZE), bg)
+    draw = ImageDraw.Draw(image)
+    values = values or {}
+
+    def box(*coords):
+        return tuple(round(v * SCALE) for v in coords)
+
+    def text(position, value, size, color=fg, weight=False, anchor="mm", width=174):
+        f = font(size * SCALE, weight)
+        while draw.textlength(value, font=f) > width * SCALE:
+            size -= 1
+            assert size >= 9, (value, width)
+            f = font(size * SCALE, weight)
+        bounds = draw.textbbox(box(*position), value, font=f, anchor=anchor)
+        assert 0 <= bounds[0] <= bounds[2] <= SIZE[0] * SCALE, (value, bounds)
+        assert 0 <= bounds[1] <= bounds[3] <= SIZE[1] * SCALE, (value, bounds)
+        draw.text(box(*position), value, fill=color, font=f, anchor=anchor)
+
+    def rule(x, y, right, color=line):
+        draw.line(box(x, y, right, y), fill=color, width=SCALE)
+
+    def metric(key, x, y, width=78, centered=True, big=False):
+        anchor = "mm" if centered else "lm"
+        text((x, y), LABELS[key], 11, ink, True, anchor, width)
+        text((x, y+25), values.get(key, "—"), 38 if big else 24, fg, True, anchor, width)
+
+    time_y = 137
+    if layout == "stack":
+        text((106, 119), time[:2], 82, fg, True)
+        text((106, 207), time[3:], 82, ink, True)
+        rule(37, 269, 175)
+        for i, key in enumerate(metrics[:4]):
+            metric(key, (62,150)[i % 2], 298 + (i // 2) * 61)
+        metric(metrics[4], 106, 421)
+    elif layout == "focus":
+        text((106, time_y), time, 61, fg, True)
+        draw.rounded_rectangle(box(25, 193, 187, 273), radius=16*SCALE, outline=ink, width=SCALE)
+        metric(metrics[0], 106, 217, 148, big=True)
+        for i, key in enumerate(metrics[1:]):
+            metric(key, (63,149)[i % 2], 307 + i // 2 * 76)
+    elif layout == "rings":
+        for radius, tone in [(81,line),(73,ink),(65,line)]:
+            draw.ellipse(box(106-radius,165-radius,106+radius,165+radius), outline=tone, width=2*SCALE)
+        text((106,165), time, 43, fg, True, width=117)
+        for i, key in enumerate(metrics[:4]):
+            metric(key, (60,152)[i % 2], 287 + (i // 2)*66)
+        metric(metrics[4],106,418)
+    elif layout == "split":
+        text((32, 111), time[:2], 72, fg, True, "lm", 97)
+        text((180, 181), time[3:], 72, ink, True, "rm", 97)
+        rule(30, 150, 182)
+        for i, key in enumerate(metrics):
+            metric(key, (63,149)[i % 2] if i < 4 or len(metrics) == 6 else 106, 254+i//2*72)
+    elif layout == "compact":
+        text((106, 166), time, 55, fg, True)
+        for i, key in enumerate(metrics):
+            y = 244 + i*36
+            text((33,y), LABELS[key], 12, ink, True, "lm", 91)
+            text((178,y), values.get(key, "—"), 20, fg, True, "rm", 54)
+    else:
+        text((106, time_y), time, 60, fg, True)
+        rule(29, 185, 183, ink)
+        if layout == "stripe":
+            for i, key in enumerate(metrics):
+                y = 222 + i*47
+                text((32,y), LABELS[key], 12, ink, True, "lm", 88)
+                text((180,y), values.get(key, "—"), 24, fg, True, "rm", 58)
+                if i < 4:
+                    rule(32,y+22,180)
+        elif layout == "panel":
+            draw.rounded_rectangle(box(25,204,187,422),radius=20*SCALE,outline=line,width=2*SCALE)
+            metric(metrics[0],106,228,143,big=True)
+            for i,key in enumerate(metrics[1:]):
+                metric(key,(65,147)[i%2],293+i//2*64,74)
+        else:
+            for i, key in enumerate(metrics):
+                x = (65,147)[i%2] if i < 4 else 106
+                y = 226 + i//2*72
+                if layout == "grid" and i < 4:
+                    draw.rounded_rectangle(box(x-39,y-17,x+39,y+45),radius=9*SCALE,outline=line,width=SCALE)
+                metric(key,x,y,72)
+            if layout == "goals":
+                for y in (274, 346):
+                    for x in (31,113):
+                        draw.rounded_rectangle(box(x,y,x+68,y+4),radius=2*SCALE,outline=ink,width=SCALE)
+
+    mask = Image.new("L", image.size)
+    ImageDraw.Draw(mask).rounded_rectangle(box(0,0,211,519),radius=85*SCALE, fill=255)
+    image.putalpha(mask)
+    return image
+
+
+def main():
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    entries = []
+    review = Image.new("RGB", (1460, 1034), "#252a34")
+    labels = ImageDraw.Draw(review)
+    for index, row in enumerate((STUDIO / "designs/collections.txt").read_text(encoding="utf-8-sig").splitlines()):
+        face_id, name, background, foreground, accent, layout, fields = row.split("|")
+        collection = COLLECTIONS[face_id[0]]
+        metrics = fields.split(",")
+        params = (("000000" if background == "black" else background),foreground,accent,layout,metrics)
+        for time in ("00:00","23:59"):
+            for battery in ("0%","100%"):
+                render(*params, time=time, values=dict(steps="99999", calories="9999",
+                       heart="199", oxygen="100%", battery=battery, distance="99.9"))
+        preview = render(*params)
+        relative = f"{collection}/{face_id.lower()}.png"
+        path = ASSETS / relative
+        path.parent.mkdir(exist_ok=True)
+        preview.save(path, optimize=True)
+        native = preview.resize(SIZE, Image.Resampling.LANCZOS)
+        thumb = native.resize((106, 260), Image.Resampling.LANCZOS)
+        x,y = 28 + index % 10 * 143, 25 + index // 10 * 342
+        review.paste(thumb, (x,y), thumb)
+        labels.text((x+53,y+280),name,font=font(13,True),anchor="mm",fill="#ffffff")
+        entries.append(dict(id=face_id.lower(), name=name, collection=collection,
+                            preview=relative, previewSha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                            target="xiaomi-smart-band-11-cn", metrics=["time", *metrics],
+                            status="preview-only", package=None))
+    assert len(entries) == len({item["id"] for item in entries}) == 30
+    assert all(sum(item["collection"] == c for item in entries) == 10 for c in COLLECTIONS.values())
+    (ASSETS / "catalog.json").write_text(json.dumps(entries,indent=2)+"\n", encoding="utf8")
+    review.save(STUDIO / "contact-sheet.png", optimize=True)
+
+
+if __name__ == "__main__":
+    main()
