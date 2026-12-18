@@ -86,6 +86,11 @@ public class XiaomiInstallHandler implements InstallHandler {
             return;
         }
         final GenericItem installItem = new GenericItem();
+        if (helper.isWatchface() && device.getType() == nodomain.freeyourgadget.gadgetbridge.model.DeviceType.MIBAND11) {
+            installActivity.setInfoText(mContext.getString(R.string.watch_faces_install_blocked));
+            installActivity.setInstallEnabled(false);
+            return;
+        }
         if (helper.isWatchface()) {
             installItem.setIcon(R.drawable.ic_watchface);
             installItem.setName(mContext.getString(R.string.kind_watchface));

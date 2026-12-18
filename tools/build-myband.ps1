@@ -3,7 +3,8 @@ param(
     [string]$AndroidSdk = $env:ANDROID_HOME,
     [string]$Jdk = $env:JAVA_HOME,
     [string]$SigningDir = (Join-Path $env:LOCALAPPDATA 'MyBandPersonal/signing'),
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    [switch]$ReleaseOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -31,10 +32,14 @@ function Invoke-Checked([string]$Program, [string[]]$Arguments) {
 Push-Location -LiteralPath $repo
 try {
     if (!$SkipBuild) {
-        Invoke-Checked './gradlew.bat' @(':app:assembleMainlineDebug', ':app:assembleMainlineRelease', '--console=plain', '--max-workers=6')
+        $assemble = @(':app:assembleMainlineRelease')
+        if (!$ReleaseOnly) { $assemble += ':app:assembleMainlineDebug' }
+        Invoke-Checked './gradlew.bat' ($assemble + @('--console=plain', '--max-workers=6'))
     }
 
-    $debugApk = (Resolve-Path -LiteralPath 'app/build/outputs/apk/mainline/debug/app-mainline-debug.apk').Path
+    if (!$ReleaseOnly) {
+        $debugApk = (Resolve-Path -LiteralPath 'app/build/outputs/apk/mainline/debug/app-mainline-debug.apk').Path
+    }
     $unsignedApk = (Resolve-Path -LiteralPath 'app/build/outputs/apk/mainline/release/app-mainline-release-unsigned.apk').Path
     $null = New-Item -ItemType Directory -Force -Path $SigningDir
     $keystore = Join-Path $SigningDir 'myband-personal-release.p12'
@@ -65,7 +70,7 @@ try {
 
     $result = Join-Path $repo 'result'
     $null = New-Item -ItemType Directory -Force -Path $result
-    $signedApk = Join-Path $result 'MyBand-Personal-v1.0.0.apk'
+    $signedApk = Join-Path $result 'MyBand-Personal-v1.1.0.apk'
     $debugResult = Join-Path $result 'MyBand-Personal-Debug.apk'
     $aligned = Join-Path ([System.IO.Path]::GetTempPath()) ("myband-" + [Guid]::NewGuid() + ".apk")
     $signedTemp = Join-Path $result (".myband-" + [Guid]::NewGuid() + ".apk")
@@ -75,13 +80,19 @@ try {
             '--ks-pass', 'env:MYBAND_SIGNING_PASSWORD', '--v4-signing-enabled', 'false', '--out', $signedTemp, $aligned)
         Invoke-Checked $apksigner @('verify', '--verbose', '--print-certs', $signedTemp)
         Invoke-Checked $zipalign @('-c', '-P', '16', '4', $signedTemp)
-        Invoke-Checked $apksigner @('verify', '--verbose', '--print-certs', $debugApk)
+        if (!$ReleaseOnly) {
+            Invoke-Checked $apksigner @('verify', '--verbose', '--print-certs', $debugApk)
+        }
         Move-Item -LiteralPath $signedTemp -Destination $signedApk -Force
-        Copy-Item -LiteralPath $debugApk -Destination $debugResult -Force
-        Get-FileHash -Algorithm SHA256 -LiteralPath @($signedApk, $debugResult) |
+        $artifacts = @($signedApk)
+        if (!$ReleaseOnly) {
+            Copy-Item -LiteralPath $debugApk -Destination $debugResult -Force
+            $artifacts += $debugResult
+        }
+        Get-FileHash -Algorithm SHA256 -LiteralPath $artifacts |
             ForEach-Object { "$($_.Hash.ToLowerInvariant())  $([IO.Path]::GetFileName($_.Path))" } |
             Set-Content -LiteralPath (Join-Path $result 'SHA256SUMS.txt') -Encoding ascii
-        Get-Item -LiteralPath @($signedApk, $debugResult) | Select-Object Name, Length, FullName
+        Get-Item -LiteralPath $artifacts | Select-Object Name, Length, FullName
     } finally {
         foreach ($temp in @($aligned, $signedTemp)) {
             if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Force }

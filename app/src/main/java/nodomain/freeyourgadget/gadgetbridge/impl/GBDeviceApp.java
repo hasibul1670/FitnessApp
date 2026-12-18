@@ -40,6 +40,7 @@ public class GBDeviceApp implements Parcelable {
     private boolean canBeStarted = true;
     private final Bitmap previewImage;
     private boolean isUpToDate = true;
+    private boolean canBeDeleted = true;
 
     public GBDeviceApp(UUID uuid, String name, String creator, String version, Type type, Bitmap previewImage) {
         this.uuid = uuid;
@@ -109,6 +110,7 @@ public class GBDeviceApp implements Parcelable {
         this.canBeStarted = in.readInt() != 0;
         this.previewImage = in.readParcelable(GBDeviceApp.class.getClassLoader());
         this.isUpToDate = in.readInt() != 0;
+        this.canBeDeleted = in.readInt() != 0;
     }
 
     public void setConfigurable(boolean configurable) {
@@ -178,6 +180,14 @@ public class GBDeviceApp implements Parcelable {
         return configurable;
     }
 
+    public boolean canBeDeleted() {
+        return canBeDeleted;
+    }
+
+    public void setCanBeDeleted(final boolean canBeDeleted) {
+        this.canBeDeleted = canBeDeleted;
+    }
+
     public void setUpToDate(boolean isUpToDate) {
         this.isUpToDate = isUpToDate;
     }
@@ -212,6 +222,7 @@ public class GBDeviceApp implements Parcelable {
         dest.writeInt(canBeStarted ? 1 : 0);
         dest.writeParcelable(previewImage, 0);
         dest.writeInt(isUpToDate ? 1 : 0);
+        dest.writeInt(canBeDeleted ? 1 : 0);
     }
 
     public static final Creator<GBDeviceApp> CREATOR = new Creator<>() {

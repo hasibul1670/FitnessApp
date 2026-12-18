@@ -1,8 +1,9 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Serial,
-    [string]$Apk = 'result/MyBand-Personal-v1.0.0.apk',
+    [string]$Apk = 'result/MyBand-Personal-v1.1.0.apk',
     [string]$AppId = 'com.personal.myband',
+    [ValidateSet('true', 'false')][string]$ExpectedSyncSetting,
     [string]$Adb = (Join-Path $env:LOCALAPPDATA 'MyBandToolchain/sdk/platform-tools/adb.exe')
 )
 $ErrorActionPreference = 'Stop'
@@ -57,10 +58,46 @@ Invoke-Adb shell am start -S -W -n $launcher
 
 $dashboardScreen = Get-Screen
 $null = Find-Node $dashboardScreen "//node[contains(@resource-id, ':id/band_action')]"
+
+$airplaneBefore = (Invoke-Adb shell settings get global airplane_mode_on).Trim()
+$wifiBefore = (Invoke-Adb shell settings get global wifi_on).Trim()
+try {
+    $null = Invoke-Adb shell cmd connectivity airplane-mode enable
+    $null = Invoke-Adb shell svc wifi disable
+    Tap-Node (Find-Node $dashboardScreen "//node[contains(@resource-id, ':id/band_watch_faces')]")
+    $gallery = Get-Screen
+    $null = Find-Node $gallery "//node[@text='Xiaomi Smart Band 11 CN']"
+    $null = Find-Node $gallery "//node[@text='Preview only']"
+    Tap-Node (Find-Node $gallery "//node[@text='Pure Black']")
+    $detail = Get-Screen
+    $null = Find-Node $detail "//node[contains(@text, 'verified wearable package')]"
+    $null = Find-Node $detail "//node[contains(@text, 'Blood oxygen')]"
+    $favourite = Find-Node $detail "//node[@text='Favourite' or @text='Unfavourite']"
+    if ($favourite.GetAttribute('text') -eq 'Favourite') { Tap-Node $favourite }
+    $null = Find-Node (Get-Screen) "//node[@text='Unfavourite']"
+
+    $null = Invoke-Adb shell am force-stop $AppId
+    $null = Invoke-Adb shell am start -W -n $launcher
+    Tap-Node (Find-Node (Get-Screen) "//node[contains(@resource-id, ':id/band_watch_faces')]")
+    Tap-Node (Find-Node (Get-Screen) "//node[@text='Pure Black']")
+    $null = Find-Node (Get-Screen) "//node[@text='Unfavourite']"
+    $null = Invoke-Adb shell input keyevent 4
+    Start-Sleep -Milliseconds 350
+    $gallery = Get-Screen
+    Tap-Node (Find-Node $gallery "//node[@class='android.widget.EditText']")
+    $null = Invoke-Adb shell input text 'Oxygen%sFocus'
+    $null = Find-Node (Get-Screen) "//node[@text='Oxygen Focus']"
+} finally {
+    if ($airplaneBefore -ne '1') { $null = Invoke-Adb shell cmd connectivity airplane-mode disable }
+    if ($wifiBefore -eq '1') { $null = Invoke-Adb shell svc wifi enable }
+}
+$null = Invoke-Adb shell am force-stop $AppId
+$null = Invoke-Adb shell am start -W -n $launcher
 foreach ($tab in @('health', 'workouts', 'devices')) { $null = Show-Tab $tab }
 $settings = Show-Tab 'settings'
 $sync = Find-Node $settings "//node[@text='Automatic band sync' and @checkable='true']"
 $before = $sync.GetAttribute('checked')
+if ($ExpectedSyncSetting -and $before -ne $ExpectedSyncSetting) { throw 'The existing sync preference did not survive the update.' }
 Tap-Node $sync
 $changed = Find-Node (Get-Screen) "//node[@text='Automatic band sync' and @checkable='true']"
 if ($changed.GetAttribute('checked') -eq $before) { throw 'Automatic band sync toggle did not change.' }
@@ -90,4 +127,4 @@ $null = Find-Node $firstPairScreen "//node[contains(@resource-id, ':id/discovery
 $null = Invoke-Adb shell am force-stop $AppId
 Invoke-Adb shell am start -S -W -n $launcher
 $null = Find-Node (Get-Screen) "//node[contains(@resource-id, ':id/band_action')]"
-'Installed, launched, opened each tab, exercised sync settings and diagnostics, opened pairing, and relaunched.'
+'Installed, confirmed the offline CN gallery, detail, search and favourite persistence, opened each tab, exercised sync settings and diagnostics, opened pairing, and relaunched.'

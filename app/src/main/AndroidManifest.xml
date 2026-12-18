@@ -363,6 +363,11 @@
             android:label="@string/activity_summaries_statistics"
             android:parentActivityName=".activities.workouts.WorkoutListActivity" />
         <activity
+            android:name=".activities.watchfaces.WatchFacesActivity"
+            android:label="@string/watch_faces_title"
+            android:exported="false" />
+
+        <activity
             android:name=".activities.appmanager.AppManagerActivity"
             android:label="@string/title_activity_appmanager"
             android:launchMode="singleTop"

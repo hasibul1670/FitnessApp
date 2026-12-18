@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="watch_face_grid" type="id" />
+    <item name="band11_cn_watch_faces_menu" type="id" />
+    <string name="watch_faces_title">Watch faces</string>
+    <string name="watch_faces_target">Xiaomi Smart Band 11 CN</string>
+    <string name="watch_faces_active">Active on band</string>
+    <string name="watch_faces_manage">Installed faces</string>
+    <string name="watch_faces_reconnect">Reconnect</string>
+    <string name="watch_faces_cn_detected">CN band connected</string>
+    <string name="watch_faces_pair_cn">Pair a Band 11 CN to manage its faces.</string>
+    <string name="watch_faces_disconnected">Band disconnected</string>
+    <string name="watch_faces_connecting">Waiting for the band to connect…</string>
+    <string name="watch_faces_cn_unconfirmed">Band 11 CN identity could not be confirmed.</string>
+    <string name="watch_faces_search">Search watch faces</string>
+    <string name="watch_faces_filter">Filter watch faces</string>
+    <string name="watch_faces_all">All watch faces</string>
+    <string name="watch_faces_dark">Minimal Dark</string>
+    <string name="watch_faces_white">Minimal White</string>
+    <string name="watch_faces_fitness">Fitness Pro</string>
+    <string name="watch_faces_favourites">Favourites</string>
+    <string name="watch_faces_recent">Recently viewed</string>
+    <string name="watch_faces_sort_name">Sort: A–Z</string>
+    <string name="watch_faces_sort_collection">Sort: Collection</string>
+    <string name="watch_faces_no_results">No watch faces match the current filters.</string>
+    <string name="watch_faces_catalog_error">The offline catalogue could not be opened.</string>
+    <string name="watch_faces_favourite">Favourite</string>
+    <string name="watch_faces_unfavourite">Unfavourite</string>
+    <string name="watch_faces_preview_only">Preview only</string>
+    <string name="watch_faces_preview_explanation">A verified wearable package is unavailable for this design.</string>
+    <string name="watch_faces_preview_fields">Design fields: %1$s</string>
+    <string name="watch_faces_white_battery">Bright backgrounds may use more power on the AMOLED display.</string>
+    <string name="watch_faces_install_blocked">Watch face installation requires a verified Band 11 CN package.</string>
+    <string name="watch_faces_metric_time">Time</string>
+    <string name="watch_faces_metric_steps">Steps</string>
+    <string name="watch_faces_metric_calories">Calories</string>
+    <string name="watch_faces_metric_heart">Heart rate</string>
+    <string name="watch_faces_metric_oxygen">Blood oxygen</string>
+    <string name="watch_faces_metric_battery">Battery</string>
+    <string name="watch_faces_metric_distance">Distance</string>
+</resources>

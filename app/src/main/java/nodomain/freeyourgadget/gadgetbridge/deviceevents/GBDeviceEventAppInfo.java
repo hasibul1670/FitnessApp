@@ -40,6 +40,7 @@ public class GBDeviceEventAppInfo extends GBDeviceEvent {
 
         final Intent appInfoIntent = new Intent(AbstractAppManagerFragment.ACTION_REFRESH_APPLIST);
         appInfoIntent.putExtra(AbstractAppManagerFragment.EXTRA_APP_LIST, apps);
+        appInfoIntent.putExtra(AbstractAppManagerFragment.EXTRA_APP_LIST_DEVICE_ADDRESS, device.getAddress());
         LocalBroadcastManager.getInstance(context).sendBroadcast(appInfoIntent);
     }
 }

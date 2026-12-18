@@ -65,6 +65,8 @@ public class AppManagerActivity extends AbstractGBActivity {
 
     private GBDevice mGBDevice = null;
 
+    public static final String EXTRA_OPEN_WATCHFACES = "open_watchfaces";
+
     private List<String> enabledTabsList;
 
     public GBDevice getGBDevice() {
@@ -129,6 +131,9 @@ public class AppManagerActivity extends AbstractGBActivity {
                 (tab, position) -> {
                     tab.setText(getPageTitle(position));
                 }).attach();
+        if (getIntent().getBooleanExtra(EXTRA_OPEN_WATCHFACES, false) && enabledTabsList.contains("watchfaces")) {
+            viewPager.setCurrentItem(enabledTabsList.indexOf("watchfaces"), false);
+        }
         if (enabledTabsList.size() <= 1) {
             findViewById(R.id.appmanager_tab_bar).setVisibility(View.GONE);
         }

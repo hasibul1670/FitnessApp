@@ -99,6 +99,7 @@ import nodomain.freeyourgadget.gadgetbridge.util.Version;
 public abstract class AbstractAppManagerFragment extends Fragment {
     public static final String ACTION_REFRESH_APPLIST
             = "nodomain.freeyourgadget.gadgetbridge.appmanager.action.refresh_applist";
+    public static final String EXTRA_APP_LIST_DEVICE_ADDRESS = "source_device_address";
     public static final String EXTRA_APP_LIST = "app_list";
     private static final Logger LOG = LoggerFactory.getLogger(AbstractAppManagerFragment.class);
     private static final int CHILD_ACTIVITY_WATCHFACE_EDITOR = 0;
@@ -224,6 +225,7 @@ public abstract class AbstractAppManagerFragment extends Fragment {
             app.setConfigurable(appFromIntent.isConfigurable());
             app.setCanBeStarted(appFromIntent.isCanBeStarted());
             app.setUpToDate(appFromIntent.isUpToDate());
+            app.setCanBeDeleted(appFromIntent.canBeDeleted());
             app.setOnDevice(true);
 
             if (filterApp(app)) {
@@ -292,6 +294,10 @@ public abstract class AbstractAppManagerFragment extends Fragment {
             }
             switch (action) {
                 case ACTION_REFRESH_APPLIST: {
+                    final String sourceAddress = intent.getStringExtra(EXTRA_APP_LIST_DEVICE_ADDRESS);
+                    if (sourceAddress != null && !sourceAddress.equals(mGBDevice.getAddress())) {
+                        return;
+                    }
                     appListLoading.setVisibility(View.GONE);
                     if (intent.hasExtra(EXTRA_APP_LIST)) {
                         LOG.info("got app info from device");
@@ -742,7 +748,8 @@ public abstract class AbstractAppManagerFragment extends Fragment {
             menu.removeItem(R.id.appmanager_weather_activate);
             menu.removeItem(R.id.appmanager_weather_deactivate);
         }
-        if (selectedApp.getType() == GBDeviceApp.Type.APP_SYSTEM || selectedApp.getType() == GBDeviceApp.Type.WATCHFACE_SYSTEM) {
+        if (!selectedApp.canBeDeleted() || selectedApp.getType() == GBDeviceApp.Type.APP_SYSTEM
+                || selectedApp.getType() == GBDeviceApp.Type.WATCHFACE_SYSTEM) {
             menu.removeItem(R.id.appmanager_app_delete);
         }
         if (!selectedApp.isConfigurable()) {

@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.services;
 
+import android.widget.Toast;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,14 +31,17 @@ import java.util.UUID;
 
 import nodomain.freeyourgadget.gadgetbridge.R;
 import nodomain.freeyourgadget.gadgetbridge.deviceevents.GBDeviceEventAppInfo;
+import nodomain.freeyourgadget.gadgetbridge.devices.xiaomi.MiBand11CnWatchfaces;
 import nodomain.freeyourgadget.gadgetbridge.devices.xiaomi.XiaomiFWHelper;
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDeviceApp;
+import nodomain.freeyourgadget.gadgetbridge.model.DeviceType;
 import nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.Watchface;
 import nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.WatchfaceInstallStart;
 import nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.WatchfaceList;
 import nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.XiaomiProto;
 import nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.XiaomiSupport;
+import nodomain.freeyourgadget.gadgetbridge.util.GB;
 
 public class XiaomiWatchfaceService extends AbstractXiaomiService implements XiaomiDataUploadService.Callback {
     private static final Logger LOG = LoggerFactory.getLogger(XiaomiWatchfaceService.class);
@@ -52,6 +57,8 @@ public class XiaomiWatchfaceService extends AbstractXiaomiService implements Xia
     private final Set<UUID> userWatchfaces = new HashSet<>();
     private final List<GBDeviceApp> facesCache = new ArrayList<>();
     private UUID activeWatchface = null;
+    private UUID pendingActivation = null;
+    private boolean activationAcknowledged;
 
     // Not null if we're installing a firmware
     private XiaomiFWHelper fwHelper = null;
@@ -64,25 +71,38 @@ public class XiaomiWatchfaceService extends AbstractXiaomiService implements Xia
     public void initialize() {
         allWatchfaces.clear();
         userWatchfaces.clear();
+        facesCache.clear();
         activeWatchface = null;
+        pendingActivation = null;
+        activationAcknowledged = false;
         fwHelper = null;
     }
 
     @Override
     public void handleCommand(final XiaomiProto.Command cmd) {
+        if (!canManageWatchfaces()) {
+            return;
+        }
         switch (cmd.getSubtype()) {
             case CMD_WATCHFACE_LIST:
                 handleWatchfaceList(cmd.getWatchface().getWatchfaceList());
                 return;
             case CMD_WATCHFACE_SET:
                 LOG.debug("Got watchface set response, ack={}", cmd.getWatchface().getAck());
-                //requestWatchfaceList();
+                if (isBand11()) {
+                    activationAcknowledged = pendingActivation != null;
+                    requestWatchfaceList();
+                }
                 return;
             case CMD_WATCHFACE_DELETE:
                 LOG.debug("Got watchface delete response, ack={}", cmd.getWatchface().getAck());
                 requestWatchfaceList();
                 return;
             case CMD_WATCHFACE_INSTALL:
+                if (fwHelper == null) {
+                    LOG.warn("Unexpected watchface installation response");
+                    return;
+                }
                 final int installStatus = cmd.getWatchface().getInstallStatus();
                 if (installStatus != 0) {
                     LOG.warn("Invalid watchface install status {} for {}", installStatus, fwHelper.getId());
@@ -99,7 +119,18 @@ public class XiaomiWatchfaceService extends AbstractXiaomiService implements Xia
         LOG.warn("Unknown watchface command {}", cmd.getSubtype());
     }
 
+    private boolean isBand11() {
+        return getSupport().getDevice().getType() == DeviceType.MIBAND11;
+    }
+
+    private boolean canManageWatchfaces() {
+        return !isBand11() || MiBand11CnWatchfaces.canManage(getSupport().getDevice());
+    }
+
     public void requestWatchfaceList() {
+        if (!canManageWatchfaces()) {
+            return;
+        }
         getSupport().sendCommand("request watchface list", COMMAND_TYPE, CMD_WATCHFACE_LIST);
     }
 
@@ -125,10 +156,20 @@ public class XiaomiWatchfaceService extends AbstractXiaomiService implements Xia
                     uuid,
                     watchface.getName(),
                     "",
-                    "",
+                    isBand11() && watchface.getActive() ? getSupport().getContext().getString(R.string.watch_faces_active) : "",
                     GBDeviceApp.Type.WATCHFACE
             );
+            if (isBand11()) {
+                gbDeviceApp.setCanBeStarted(!watchface.getActive());
+                gbDeviceApp.setCanBeDeleted(watchface.getCanDelete() && !watchface.getActive()
+                        && (activationAcknowledged || !uuid.equals(pendingActivation)));
+            }
             facesCache.add(gbDeviceApp);
+        }
+
+        if (activationAcknowledged || (pendingActivation != null && pendingActivation.equals(activeWatchface))) {
+            pendingActivation = null;
+            activationAcknowledged = false;
         }
 
         final List<GBDeviceApp> appsAndFaces = new ArrayList<>(facesCache);
@@ -139,6 +180,9 @@ public class XiaomiWatchfaceService extends AbstractXiaomiService implements Xia
     }
 
     public void setWatchface(final UUID uuid) {
+        if (!canManageWatchfaces() || (isBand11() && (pendingActivation != null || !allWatchfaces.contains(uuid)))) {
+            return;
+        }
         final String id = toWatchfaceId(uuid);
 
         // TODO for now we need to allow when installing a watchface
@@ -147,7 +191,11 @@ public class XiaomiWatchfaceService extends AbstractXiaomiService implements Xia
         //    return;
         //}
 
-        activeWatchface = uuid;
+        if (isBand11()) {
+            pendingActivation = uuid;
+        } else {
+            activeWatchface = uuid;
+        }
 
         LOG.debug("Set watchface to {}", id);
 
@@ -166,6 +214,9 @@ public class XiaomiWatchfaceService extends AbstractXiaomiService implements Xia
     }
 
     public void deleteWatchface(final UUID uuid) {
+        if (!canManageWatchfaces()) {
+            return;
+        }
         final String id = toWatchfaceId(uuid);
 
         if (!userWatchfaces.contains(uuid)) {
@@ -178,15 +229,17 @@ public class XiaomiWatchfaceService extends AbstractXiaomiService implements Xia
             return;
         }
 
-        if (uuid.equals(activeWatchface)) {
-            LOG.warn("Refusing to delete active watchface {}", id);
+        if (uuid.equals(activeWatchface) || uuid.equals(pendingActivation)) {
+            LOG.warn("Refusing to delete active or pending watchface {}", id);
             return;
         }
 
         LOG.debug("Delete watchface {}", id);
 
-        allWatchfaces.remove(uuid);
-        userWatchfaces.remove(uuid);
+        if (!isBand11()) {
+            allWatchfaces.remove(uuid);
+            userWatchfaces.remove(uuid);
+        }
 
         getSupport().sendCommand(
                 "delete watchface " + id,
@@ -199,6 +252,10 @@ public class XiaomiWatchfaceService extends AbstractXiaomiService implements Xia
     }
 
     public void installWatchface(final XiaomiFWHelper fwHelper) {
+        if (isBand11()) {
+            GB.toast(getSupport().getContext().getString(R.string.watch_faces_install_blocked), Toast.LENGTH_LONG, GB.WARN);
+            return;
+        }
         assert fwHelper.isValid();
         assert fwHelper.isWatchface();
 

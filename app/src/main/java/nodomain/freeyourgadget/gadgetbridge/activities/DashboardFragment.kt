@@ -53,6 +53,7 @@ import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 import nodomain.freeyourgadget.gadgetbridge.GBApplication
 import nodomain.freeyourgadget.gadgetbridge.R
+import nodomain.freeyourgadget.gadgetbridge.activities.watchfaces.WatchFacesActivity
 import nodomain.freeyourgadget.gadgetbridge.activities.dashboard.DashboardCalendarActivity
 import nodomain.freeyourgadget.gadgetbridge.activities.dashboard.DashboardEditModeController
 import nodomain.freeyourgadget.gadgetbridge.activities.dashboard.DashboardEvent
@@ -165,6 +166,9 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
         ViewCompat.setOnApplyWindowInsetsListener(binding.dashboardEditBar) { bar, insets ->
             bar.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom)
             insets
+        }
+        binding.bandWatchFaces.setOnClickListener {
+            startActivity(Intent(requireContext(), WatchFacesActivity::class.java))
         }
         binding.dashboardDiscard.setOnClickListener { editModeController?.confirmDiscard() }
         binding.dashboardAddWidget.setOnClickListener { viewModel.onAddWidgetClicked() }

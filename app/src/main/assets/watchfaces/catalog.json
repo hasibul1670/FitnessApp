@@ -4,7 +4,7 @@
     "name": "Pure Black",
     "collection": "dark",
     "preview": "dark/d01.png",
-    "previewSha256": "893173029ef757cade4bd7647e1d3a40bcde29b5883c7718ea394200285e83df",
+    "previewSha256": "023719ab9e1771c740d6db4f2d3a7c9db10a5cc7d871563c4f690dd4c6b32842",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -22,7 +22,7 @@
     "name": "Mono Fitness",
     "collection": "dark",
     "preview": "dark/d02.png",
-    "previewSha256": "f42679698236e68732c7e6f45bd4a4f0a385dc173dd7464438dc8682fb93e00f",
+    "previewSha256": "5b462691771e47832b2a7426e3108d6316841d0b47deba260b53fd8faf7820ae",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -40,7 +40,7 @@
     "name": "Emerald Pulse",
     "collection": "dark",
     "preview": "dark/d03.png",
-    "previewSha256": "f779ab735d48f10901a50af4b59800b7c1bd4d2d736e6cbdd9627fd9c1891b45",
+    "previewSha256": "3909ef45aea10cea482ee1d1d53e25970a7f43e63a25863753c36add9b59dcc8",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -58,7 +58,7 @@
     "name": "Crimson Heart",
     "collection": "dark",
     "preview": "dark/d04.png",
-    "previewSha256": "ab6bacee5cc7861655f7ea10b13f333acaec6f6791e0f348ddef3cc79b3d2e02",
+    "previewSha256": "ed17dd13f0bbdbbedcfda9c5730c9cd8c16699c81dde1f9d49dcf4ca661c4156",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -76,7 +76,7 @@
     "name": "Ice Blue",
     "collection": "dark",
     "preview": "dark/d05.png",
-    "previewSha256": "c92bac8c9dd07428f36ee4a6c32018c533d59161b395e7c9c23c5318d8329201",
+    "previewSha256": "dd27e3a321aac23e6e11d04aa48e7b45d9797b50aa1a6669802edacb3d5e2eb6",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -94,7 +94,7 @@
     "name": "Midnight Stack",
     "collection": "dark",
     "preview": "dark/d06.png",
-    "previewSha256": "1aa96df4852a93215d1252e7ddb1773f01eb0601f4cabe2452ff1fdaea45fdf5",
+    "previewSha256": "0be8d69d2e7598d8c8b0f9a2ef46e78744eca80f6f88289554e6c1d4d951ddd5",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -112,7 +112,7 @@
     "name": "Stealth Pro",
     "collection": "dark",
     "preview": "dark/d07.png",
-    "previewSha256": "d935269dad02d2c556d503696e88ecc77bc1b0fb470f9fd1b40b0a4dc26fad23",
+    "previewSha256": "c8c09d272a8fac5327a73c7af013191f9cf709e5b68d5b8ac5e620d0499d9dc4",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -130,7 +130,7 @@
     "name": "Neon Lime",
     "collection": "dark",
     "preview": "dark/d08.png",
-    "previewSha256": "33d113f94f852d3f1a7fb1e01a819fda691ae44991f3ea43b7606db27ac8ede5",
+    "previewSha256": "e70f7161c656f1d959747a497db1811c103d8686f650ae3cdbcf5c30c93c2fa2",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -148,7 +148,7 @@
     "name": "Dark Grid",
     "collection": "dark",
     "preview": "dark/d09.png",
-    "previewSha256": "3c13a6bb107e3813c1093f9d37cc006f862ded4aeb4463751f5cba8ee824fe71",
+    "previewSha256": "b415eb3206831740639af90d93dc75092c0317f1c5029386735dc5cd9d0cd1ff",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -166,7 +166,7 @@
     "name": "Essential Black",
     "collection": "dark",
     "preview": "dark/d10.png",
-    "previewSha256": "06b9180eda20c88105a86b1b4865283cc361455b348edcdac11aeee2496b8cae",
+    "previewSha256": "5630d2fa4d57e702d0f911dfe29c76a4512afc8adecea7d151dbc48a563aebc8",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -184,7 +184,7 @@
     "name": "Pure White",
     "collection": "white",
     "preview": "white/w01.png",
-    "previewSha256": "0608fbf9fa36576c687e4a8ac209da110f38f38df481e2c9c6f6a637373d94c4",
+    "previewSha256": "3886ec7aa41e9f1fc01138a39ea56aaf872b9b87caa22a99dbb9d372f5453ce0",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -202,7 +202,7 @@
     "name": "Swiss Minimal",
     "collection": "white",
     "preview": "white/w02.png",
-    "previewSha256": "b6f293446ae6ac5d86114e919f9b729b2e2e22c0211ca7b8ee75e9a3ba4c86cd",
+    "previewSha256": "cd4c8431ad13e3dcc0977664238bbbac6cdc047e6de5d25dae49f366e6798b65",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -220,7 +220,7 @@
     "name": "Arctic Fitness",
     "collection": "white",
     "preview": "white/w03.png",
-    "previewSha256": "feb4112a2005a3adc885cd65181f279395a6805ae3ca7df1ef9a44a1e585fee9",
+    "previewSha256": "4cc7e5cbcf665091334c670eeada2cd24e88b107aa8c0f406275bc5749262c50",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -238,7 +238,7 @@
     "name": "Paper Pro",
     "collection": "white",
     "preview": "white/w04.png",
-    "previewSha256": "2a3be050ad3a1d65f072ff1693bbf97e070c96fea8a9c33ad778553ab0412c18",
+    "previewSha256": "6a5f99e60d955a595e735407a0e65843eeb179b16b8949de2f5a29d3c897225b",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -256,7 +256,7 @@
     "name": "White Pulse",
     "collection": "white",
     "preview": "white/w05.png",
-    "previewSha256": "8243ac067a8c8ddd4a857a1128df59b6d9a4c9de2ce7fdc9b91e3ff42404a347",
+    "previewSha256": "54b4b36b042960b7f4a57df4f1a889fe18a18fdd7356c81ef1e6f306979c3d2a",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -274,7 +274,7 @@
     "name": "Mint Health",
     "collection": "white",
     "preview": "white/w06.png",
-    "previewSha256": "f272671115c0d842e773c38ac159c3af7cea2a7621f77f4bad0e8787cce009f4",
+    "previewSha256": "f551518adf75b261452aadb1ead9254c3cf2d651754ec533ab2ef04f2f201da9",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -292,7 +292,7 @@
     "name": "White Stack",
     "collection": "white",
     "preview": "white/w07.png",
-    "previewSha256": "952b3aaca94922560d93cb8231bd5c46ac2b058db27947275073a89ac77607db",
+    "previewSha256": "dcfb8ba877d98fd8d8d338c146cbde7326978330e70a965da9acbd50f96202d2",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -310,7 +310,7 @@
     "name": "Modern Mono",
     "collection": "white",
     "preview": "white/w08.png",
-    "previewSha256": "add78057d4e016c9ccd6921d63de53bc7b87b382f2fb83ed98459224162758d3",
+    "previewSha256": "81b8e0990a1d22658e1361f9704d2dcf0695b87c6eabefc69aaff0e6515c9fa9",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -328,7 +328,7 @@
     "name": "Clean Grid",
     "collection": "white",
     "preview": "white/w09.png",
-    "previewSha256": "ad8ddb42fcdfd60ee43f084a2212aa7610abc850ee5680e68baeb9d6ab3bcea9",
+    "previewSha256": "211b3bc4a6345c81cc3d15bd3c030baa5df26a44024a6c938ac65236b9fabaaa",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -346,7 +346,7 @@
     "name": "Essential White",
     "collection": "white",
     "preview": "white/w10.png",
-    "previewSha256": "12ea75eead3531451230f9d24a83345797a6a179ead42ad545b2df70574304f5",
+    "previewSha256": "a599ec01a25993d9cdcdc741bb7dd7c1f549a5bd0058116d6a1389625a9aa1dc",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -364,7 +364,7 @@
     "name": "Activity Rings",
     "collection": "fitness",
     "preview": "fitness/f01.png",
-    "previewSha256": "91a69a428cb75ae7e7a745d0acf3de57baf956f3381ef883019b35f51fbcd790",
+    "previewSha256": "8c40ac09bf35133dc291d68140c1117c0ea9a0e14a2e793c1d1c23373f9372a9",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -382,7 +382,7 @@
     "name": "Athlete Pro",
     "collection": "fitness",
     "preview": "fitness/f02.png",
-    "previewSha256": "898b80afa0fd160c528d6e49f1f50658067dca363cceb5d138fc458651b0649a",
+    "previewSha256": "170da87f652b506e4b5ce179e56489a1787cb94c66f1ee7da8ad783c2eb6af95",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -400,7 +400,7 @@
     "name": "Cardio Focus",
     "collection": "fitness",
     "preview": "fitness/f03.png",
-    "previewSha256": "aa105e7ab38b5aaa8a30d256db13202645072c19b8769007e609b67a96637945",
+    "previewSha256": "eea01d9480e50f9d6641cf06e99fd30f009f61b9aed21e675fd4a913c13e8c18",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -418,7 +418,7 @@
     "name": "Oxygen Focus",
     "collection": "fitness",
     "preview": "fitness/f04.png",
-    "previewSha256": "4881492184c9bdb320611f10cb8fbb84a57d30e894a5387dc3be9f1624b10325",
+    "previewSha256": "f865ac258f99632213dc5b8fdb14b4b74e41a099d706246e9b649ac51112f05a",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -436,7 +436,7 @@
     "name": "Daily Goals",
     "collection": "fitness",
     "preview": "fitness/f05.png",
-    "previewSha256": "e06b9edd88f819d41f2372593b60c506c9d9b09ab1beb90114ec284c3d75976c",
+    "previewSha256": "67511ab9cc27d2e9130e58aa04372d8fcc07dab8c1332cca25c1bd9ad06fa145",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -454,7 +454,7 @@
     "name": "Performance Grid",
     "collection": "fitness",
     "preview": "fitness/f06.png",
-    "previewSha256": "b60e0d2b52ba00e2bc847cd8106266c3cfdb0d2a3fd47cb96469e6849b807280",
+    "previewSha256": "b3e30bc795126f58224143ffc7b27fb0461cc5b0c2c60eaf4a22cee960fbdfbd",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -472,7 +472,7 @@
     "name": "Runner Edition",
     "collection": "fitness",
     "preview": "fitness/f07.png",
-    "previewSha256": "5f34085cc5148f63efbd6d79968840a84a03c5c61f625c7a9614dd33d78a0c9f",
+    "previewSha256": "7eb8fd628b9b0bfb86df21bc4450ba2cd018a276e6f9b74fc5d360d87ceaccad",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -491,7 +491,7 @@
     "name": "Energy Pro",
     "collection": "fitness",
     "preview": "fitness/f08.png",
-    "previewSha256": "123250538904a4e70b0c467447da6e08baca7ca93266aef0cbc5ff90fad33ef1",
+    "previewSha256": "3e6fccba2f5251eb362621bfe27f8a57d1c427b1706c926c844adbddd5b92d71",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -509,7 +509,7 @@
     "name": "Vital Signs",
     "collection": "fitness",
     "preview": "fitness/f09.png",
-    "previewSha256": "12c7099e1b81569868fe487cf5817f2a47210513b8f08d69f590fd919788c0c4",
+    "previewSha256": "de0b9ef62291907a7a33bac72db0260df01fd49747cc2a777cf6cf52c90aabb6",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",
@@ -527,7 +527,7 @@
     "name": "Ultimate Fitness",
     "collection": "fitness",
     "preview": "fitness/f10.png",
-    "previewSha256": "b6526e69f2fe8821f89b81e90279db640092eb8d9160175324e933a7e051b177",
+    "previewSha256": "fb5db07304c78bc2fb0a4e12cb56e7ceecfaffec0c611eb82ea7be126110480e",
     "target": "xiaomi-smart-band-11-cn",
     "metrics": [
       "time",

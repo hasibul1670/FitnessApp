@@ -1,4 +1,5 @@
 """Render the offline CN gallery previews and review sheet."""
+from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
@@ -12,8 +13,7 @@ SIZE = (212, 520)
 SCALE = 2
 COLLECTIONS = {"D": "dark", "W": "white", "F": "fitness"}
 LABELS = dict(steps="STEPS", calories="KCAL", heart="HEART RATE",
-              oxygen="SpO₂", battery="BATTERY", distance="DISTANCE")
-from functools import lru_cache
+              oxygen="SpO2", battery="BATTERY", distance="DISTANCE")
 
 
 @lru_cache(maxsize=300)
@@ -30,6 +30,7 @@ def render(background, foreground, accent, layout, metrics, time="10:08", values
     image = Image.new("RGB", tuple(v * SCALE for v in SIZE), bg)
     draw = ImageDraw.Draw(image)
     values = values or {}
+    text_boxes = []
 
     def box(*coords):
         return tuple(round(v * SCALE) for v in coords)
@@ -43,6 +44,9 @@ def render(background, foreground, accent, layout, metrics, time="10:08", values
         bounds = draw.textbbox(box(*position), value, font=f, anchor=anchor)
         assert 0 <= bounds[0] <= bounds[2] <= SIZE[0] * SCALE, (value, bounds)
         assert 0 <= bounds[1] <= bounds[3] <= SIZE[1] * SCALE, (value, bounds)
+        for other in text_boxes:
+            assert bounds[0] >= other[2] or bounds[2] <= other[0] or bounds[1] >= other[3] or bounds[3] <= other[1], (value, bounds, other)
+        text_boxes.append(bounds)
         draw.text(box(*position), value, fill=color, font=f, anchor=anchor)
 
     def rule(x, y, right, color=line):
@@ -132,7 +136,7 @@ def main():
         for time in ("00:00","23:59"):
             for battery in ("0%","100%"):
                 render(*params, time=time, values=dict(steps="99999", calories="9999",
-                       heart="199", oxygen="100%", battery=battery, distance="99.9"))
+                       heart="199", oxygen="96%" if battery == "0%" else "100%", battery=battery, distance="99.9"))
         preview = render(*params)
         relative = f"{collection}/{face_id.lower()}.png"
         path = ASSETS / relative

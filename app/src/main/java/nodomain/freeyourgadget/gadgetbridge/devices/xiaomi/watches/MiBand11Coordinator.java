@@ -16,9 +16,13 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.devices.xiaomi.watches;
 
+import androidx.annotation.NonNull;
+
 import java.util.regex.Pattern;
 
 import nodomain.freeyourgadget.gadgetbridge.R;
+import nodomain.freeyourgadget.gadgetbridge.devices.xiaomi.MiBand11CnWatchfaces;
+import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
 
 /**
  * Xiaomi Smart Band 11.
@@ -39,6 +43,11 @@ public class MiBand11Coordinator extends MiBand10Coordinator {
     @Override
     protected Pattern getSupportedDeviceName() {
         return Pattern.compile("^Xiaomi Smart Band 11 [0-9A-F]{4}$");
+    }
+
+    @Override
+    public boolean supportsWatchfaceManagement(@NonNull final GBDevice device) {
+        return MiBand11CnWatchfaces.canManage(device);
     }
 
     @Override

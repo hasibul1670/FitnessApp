@@ -20,10 +20,12 @@ import nodomain.freeyourgadget.gadgetbridge.R;
 import nodomain.freeyourgadget.gadgetbridge.activities.install.InstallActivity;
 import nodomain.freeyourgadget.gadgetbridge.devices.DeviceCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.xiaomi.watches.MiBand10Coordinator;
+import nodomain.freeyourgadget.gadgetbridge.devices.xiaomi.watches.MiBand11Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.xiaomi.watches.MiBand8ActiveCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.xiaomi.watches.MiBand8Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.xiaomi.watches.MiBand9Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
+import nodomain.freeyourgadget.gadgetbridge.model.DeviceType;
 import nodomain.freeyourgadget.gadgetbridge.test.TestBase;
 
 public class XiaomiInstallHandlerTest extends TestBase {
@@ -117,16 +119,29 @@ public class XiaomiInstallHandlerTest extends TestBase {
         verify(activity).setInstallEnabled(true);
     }
 
+    @Test
+    public void band11RequiresAVerifiedPackageEvenAtItsNativeResolution() throws IOException {
+        final InstallActivity activity = validate(new MiBand11Coordinator(), buildWatchface(212, 520), DeviceType.MIBAND11);
+        verify(activity).setInfoText(getContext().getString(R.string.watch_faces_install_blocked));
+        verify(activity, never()).setInstallConfirmation(any());
+        verify(activity).setInstallEnabled(false);
+    }
+
     private static byte[] buildWatchface(final int previewWidth, final int previewHeight) {
         return XiaomiFWHelperTest.buildWatchfaceV2(0, 0, previewWidth, previewHeight, new byte[0]);
     }
 
     private InstallActivity validate(final DeviceCoordinator coordinator, final byte[] watchface) throws IOException {
+        return validate(coordinator, watchface, null);
+    }
+
+    private InstallActivity validate(final DeviceCoordinator coordinator, final byte[] watchface, final DeviceType deviceType) throws IOException {
         final File file = tempFolder.newFile();
         Files.write(file.toPath(), watchface);
 
         final GBDevice device = mock(GBDevice.class);
         when(device.isInitialized()).thenReturn(true);
+        when(device.getType()).thenReturn(deviceType);
         when(device.getDeviceCoordinator()).thenReturn(coordinator);
 
         final InstallActivity activity = mock(InstallActivity.class);
