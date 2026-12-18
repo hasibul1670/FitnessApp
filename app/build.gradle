@@ -143,8 +143,8 @@ android {
         minSdk = 23
 
         // Note: always bump BOTH versionCode and versionName!
-        versionName "1.6.0"
-        versionCode 10600
+        versionName "1.6.1"
+        versionCode 10601
         testInstrumentationRunner 'nodomain.freeyourgadget.gadgetbridge.test.Band11KeystoreInstrumentation'
         vectorDrawables.useSupportLibrary = true
         buildConfigField "String", "GIT_HASH_SHORT", "\"${getGitHashShort()}\""

@@ -11,8 +11,8 @@
     <string name="studio_24h">24-hour</string>
     <string name="studio_original">Original</string>
     <string name="studio_background">Background</string>
-    <string name="studio_black">Pure black</string>
-    <string name="studio_white">Pure white</string>
+    <string name="studio_black">Black</string>
+    <string name="studio_white">White</string>
     <string name="studio_save_install">Save &amp; Install</string>
     <string name="studio_home_heart">Heart rate</string>
     <string name="studio_home_oxygen">SpO₂</string>

@@ -42,6 +42,16 @@ def check(read):
             assert preview.getpixel((0, 0))[3] == 0 and preview.getpixel((212, 520))[3] == 255
             assert preview.resize((212, 520)).size == (212, 520)
             assert preview.resize((106, 260)).size == (106, 260)
+        amoled_path = f'amoled/{face["id"]}.png'
+        amoled_data = read(amoled_path)
+        assert amoled_data == (ASSETS / amoled_path).read_bytes()
+        with Image.open(io.BytesIO(amoled_data)) as artwork:
+            assert artwork.format == "PNG" and artwork.size == (212, 520)
+            rgb = artwork.convert("RGB")
+            points = [(0, 0), (106, 12), (106, 500)]
+            if face["id"] == "f11":
+                points.extend([(55, 155), (100, 182), (55, 270), (150, 275)])
+            assert all(rgb.getpixel(point) == (0, 0, 0) for point in points), amoled_path
     assert len(checksums) == 60
 
 
@@ -51,5 +61,5 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         with ZipFile(sys.argv[1]) as apk:
             check(lambda name: apk.read("assets/watchfaces/" + name))
-            assert len([n for n in apk.namelist() if n.startswith("assets/watchfaces/")]) == 121
-        print("APK: 60 matching offline previews and Band 11 CN packages")
+            assert len([n for n in apk.namelist() if n.startswith("assets/watchfaces/")]) == 181
+        print("APK: 60 matching offline previews, Band 11 CN packages and AMOLED layers")

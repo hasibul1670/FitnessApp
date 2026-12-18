@@ -184,13 +184,18 @@
                     app:strokeWidth="0dp">
 
                     <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                    <LinearLayout
                         android:id="@+id/activity_overview"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
                         android:baselineAligned="false"
-                        android:orientation="horizontal"
-                        android:padding="16dp">
+                        android:orientation="horizontal">
 
                         <FrameLayout
                             android:id="@+id/activity_ring_frame"
@@ -279,6 +284,7 @@
                             android:minHeight="48dp"
                             android:text="@string/zenpulse_retry"
                             android:visibility="gone" />
+                    </LinearLayout>
                     </LinearLayout>
                     <LinearLayout
                         android:layout_width="match_parent"

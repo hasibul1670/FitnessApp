@@ -505,7 +505,8 @@ class WatchFacesActivity : AbstractGBActivity() {
             val editor = try {
                 withContext(Dispatchers.IO) {
                     val bytes = assets.open("watchfaces/${face.packagePath}").use { it.readBytes() }
-                    StudioFaceEditor(bytes, faces.indexOf(face))
+                    val blackArtwork = assets.open("watchfaces/amoled/${face.id}.png").use { it.readBytes() }
+                    StudioFaceEditor(bytes, blackArtwork, faces.indexOf(face))
                 }
             } catch (exception: Exception) {
                 if (exception is kotlinx.coroutines.CancellationException) throw exception

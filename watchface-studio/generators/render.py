@@ -23,7 +23,8 @@ def font(size, bold=False):
     return loaded
 
 
-def render(background, foreground, accent, layout, metrics, time="10:08", values=None, fields=None):
+def render(background, foreground, accent, layout, metrics, time="10:08", values=None, fields=None,
+           fill_panels=True):
     converted = [ImageColor.getrgb("#" + value) for value in (background, foreground, accent)]
     bg, fg, ink = converted
     line = tuple(round(a * .74 + b * .26) for a, b in zip(bg, fg))
@@ -71,7 +72,7 @@ def render(background, foreground, accent, layout, metrics, time="10:08", values
 
         def frame(x0, y0, x1, y1, filled=False, radius=15):
             draw.rounded_rectangle(box(x0, y0, x1, y1), radius=radius*SCALE,
-                                   fill=panel if filled else None, outline=line, width=SCALE)
+                                   fill=panel if filled and fill_panels else None, outline=line, width=SCALE)
 
         def data(key, y, x=106, width=160, size=48, anchor="mm"):
             text((x, y), LABELS[key], 15, ink, True, anchor, width)

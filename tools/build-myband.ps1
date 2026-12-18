@@ -70,7 +70,7 @@ try {
 
     $result = Join-Path $repo 'result'
     $null = New-Item -ItemType Directory -Force -Path $result
-    $signedApk = Join-Path $result 'ZenPulse-v1.6.0.apk'
+    $signedApk = Join-Path $result 'ZenPulse-v1.6.1.apk'
     $debugResult = Join-Path $result 'ZenPulse-Debug.apk'
     $aligned = Join-Path ([System.IO.Path]::GetTempPath()) ("myband-" + [Guid]::NewGuid() + ".apk")
     $signedTemp = Join-Path $result (".myband-" + [Guid]::NewGuid() + ".apk")

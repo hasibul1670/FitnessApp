@@ -155,15 +155,29 @@ def build_files(design):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("packer", type=Path, help="Directory containing AIR-pixel's facebin.py")
+    parser.add_argument("packer", type=Path, nargs="?", help="Directory containing AIR-pixel's facebin.py")
+    parser.add_argument("--black-artwork-only", action="store_true",
+                        help="Render the Studio editor's AMOLED background assets")
     args = parser.parse_args()
+    designs = [line.split("|") for line in (STUDIO / "designs/collections.txt")
+               .read_text(encoding="utf-8-sig").splitlines()]
+    if args.black_artwork_only:
+        output_dir = ASSETS / "amoled"
+        output_dir.mkdir(exist_ok=True)
+        for face_id, _, _, _, _, layout, metrics in designs:
+            artwork = render("000000", "ffffff", "ffffff", layout, metrics.split(","),
+                             values=MAX_SAMPLES, fields=[], fill_panels=False)
+            artwork = artwork.resize(SIZE, Image.Resampling.LANCZOS).convert("RGB")
+            (output_dir / f"{face_id.lower()}.png").write_bytes(png(artwork))
+        return
+
+    if args.packer is None:
+        parser.error("packer is required to build watch face packages")
     sys.path.insert(0, str(args.packer.resolve()))
     from facebin import pack_face, rgba_to_bgra, unpack_face
 
     catalog_path = ASSETS / "catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-    designs = [line.split("|") for line in (STUDIO / "designs/collections.txt")
-               .read_text(encoding="utf-8-sig").splitlines()]
     output_dir = ASSETS / "packages"
     output_dir.mkdir(exist_ok=True)
     for index, (face, design) in enumerate(zip(catalog, designs, strict=True), 1):
