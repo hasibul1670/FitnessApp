@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Serial,
-    [string]$Apk = 'result/ZenPulse-v1.2.0.apk',
+    [string]$Apk = 'result/ZenPulse-v1.5.0.apk',
     [string]$AppId = 'com.personal.myband',
     [ValidateSet('true', 'false')][string]$ExpectedSyncSetting,
     [string]$ScreenshotDirectory,
@@ -88,16 +88,11 @@ try {
     $null = Invoke-Adb shell svc wifi disable
     Tap-Node (Find-Node $dashboardScreen "//node[contains(@resource-id, ':id/band_watch_faces')]")
     $gallery = Get-Screen
-    $null = Find-Node $gallery "//node[@text='Xiaomi Smart Band 11 CN']"
-    $null = Find-Node $gallery "//node[@text='Preview only']"
+    $null = Find-Node $gallery "//node[@text='Install']"
+    $null = Find-Node $gallery "//node[@text='Installed']"
     $null = Find-Node $gallery "//node[@text='ZenPulse Studio']"
     Save-Screenshot 'studio'
-    Tap-Node (Find-Node $gallery "//node[@text='Minimal White']")
-    $null = Find-Node (Get-Screen) "//node[@text='Pure White']"
-    Tap-Node (Find-Node (Get-Screen) "//node[@text='All watch faces']")
-    $gallery = Get-Screen
     $null = Find-Node $gallery "//node[@text='All watch faces' and @selected='true']"
-    # Switching back to All can preserve the visible collection's scroll position.
     for ($attempt = 0; $attempt -lt 8 -and !$gallery.SelectSingleNode("//node[@text='Pure Black']"); $attempt++) {
         $grid = Find-Node $gallery "//node[contains(@resource-id, ':id/watch_face_grid')]"
         $bounds = [regex]::Match($grid.GetAttribute('bounds'), '^\[(\d+),(\d+)\]\[(\d+),(\d+)\]$')
@@ -110,26 +105,19 @@ try {
     }
     Tap-Node (Find-Node $gallery "//node[@text='Pure Black']")
     $detail = Get-Screen
-    $null = Find-Node $detail "//node[contains(@text, 'verified wearable package')]"
-    $null = Find-Node $detail "//node[contains(@text, 'Blood oxygen')]"
+    $null = Find-Node $detail "//node[@text='Install']"
     Save-Screenshot 'studio-detail'
     Tap-Node (Find-Node $detail "//node[@text='Open full-screen preview']")
     $full = Get-Screen
     $null = Find-Node $full "//node[@content-desc='Pure Black']"
     Save-Screenshot 'studio-fullscreen'
     $null = Invoke-Adb shell input keyevent 4
-    $detail = Get-Screen
-    $favourite = Find-Node $detail "//node[@text='Favourite' or @text='Unfavourite']"
-    if ($favourite.GetAttribute('text') -eq 'Favourite') { Tap-Node $favourite }
-    $null = Find-Node (Get-Screen) "//node[@text='Unfavourite']"
-
-    $null = Invoke-Adb shell am force-stop $AppId
-    $null = Invoke-Adb shell am start -W -n $launcher
-    Tap-Node (Find-Node (Get-Screen) "//node[contains(@resource-id, ':id/band_watch_faces')]")
-    Tap-Node (Find-Node (Get-Screen) "//node[@text='Pure Black']")
-    $null = Find-Node (Get-Screen) "//node[@text='Unfavourite']"
     $null = Invoke-Adb shell input keyevent 4
     Start-Sleep -Milliseconds 350
+    $gallery = Get-Screen
+    Tap-Node (Find-Node $gallery "//node[@text='Installed']")
+    $null = Find-Node (Get-Screen) "//node[contains(@text,'Connect a recognised Smart Band 11 CN')]"
+    Tap-Node (Find-Node (Get-Screen) "//node[@text='All watch faces']")
     $gallery = Get-Screen
     Tap-Node (Find-Node $gallery "//node[@class='android.widget.EditText']")
     $null = Invoke-Adb shell input text 'Oxygen%sFocus'
@@ -181,4 +169,4 @@ $null = Find-Node $firstPairScreen "//node[contains(@resource-id, ':id/discovery
 $null = Invoke-Adb shell am force-stop $AppId
 Invoke-Adb shell am start -S -W -n $launcher
 $null = Find-Node (Get-Screen) "//node[contains(@resource-id, ':id/band_action')]"
-'Installed, confirmed offline ZenPulse Studio, detail, full-screen preview, search and favourite persistence, opened each tab, exercised sync settings and diagnostics, opened pairing, and relaunched.'
+'Installed, confirmed offline Studio previews, the Install action, Installed tab, and search, exercised sync settings and diagnostics, opened pairing, and relaunched.'

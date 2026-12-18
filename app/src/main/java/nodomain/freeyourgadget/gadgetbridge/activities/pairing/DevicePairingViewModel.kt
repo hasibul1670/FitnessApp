@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,9 +22,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import nodomain.freeyourgadget.gadgetbridge.GBApplication
+import nodomain.freeyourgadget.gadgetbridge.R
 import nodomain.freeyourgadget.gadgetbridge.devices.DeviceCoordinator
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDeviceCandidate
+import nodomain.freeyourgadget.gadgetbridge.model.DeviceType
 import nodomain.freeyourgadget.gadgetbridge.service.AbstractDeviceSupport
 import nodomain.freeyourgadget.gadgetbridge.service.btle.BleNamesResolver
 import nodomain.freeyourgadget.gadgetbridge.util.AndroidUtils
@@ -51,6 +54,8 @@ class DevicePairingViewModel(
     val associationRequested = associationRequests.receiveAsFlow()
 
     private var connectionRequested = false
+    private var connectionDeadline: Job? = null
+    val isBand11: Boolean get() = device.type == DeviceType.MIBAND11
 
     private val deviceReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -164,6 +169,9 @@ class DevicePairingViewModel(
             LOG.debug("Pairing state after {}: {}", event, transition.state)
         }
         _state.value = transition.state
+        if (!transition.state.phase.isActive) {
+            connectionDeadline?.cancel()
+        }
         transition.effects.forEach(::run)
     }
 
@@ -200,6 +208,18 @@ class DevicePairingViewModel(
 
     private fun connect(afterBond: Boolean) {
         connectionRequested = true
+        connectionDeadline?.cancel()
+        if (isBand11) {
+            connectionDeadline = viewModelScope.launch {
+                delay(BAND_11_CONNECTION_TIMEOUT_MS.milliseconds)
+                val message = if (_state.value.steps[PairingStep.CONNECT] == StepStatus.DONE) {
+                    R.string.pairing_band_11_initialization_timeout
+                } else {
+                    R.string.pairing_band_11_connection_timeout
+                }
+                dispatch(PairingEvent.ErrorReported(getApplication<Application>().getString(message), false))
+            }
+        }
         viewModelScope.launch {
             if (afterBond) {
                 delay(DELAY_AFTER_BOND_MS.milliseconds)
@@ -224,5 +244,6 @@ class DevicePairingViewModel(
         private val LOG = LoggerFactory.getLogger(DevicePairingViewModel::class.java)
 
         private const val DELAY_AFTER_BOND_MS = 1000L
+        private const val BAND_11_CONNECTION_TIMEOUT_MS = 25_000L
     }
 }

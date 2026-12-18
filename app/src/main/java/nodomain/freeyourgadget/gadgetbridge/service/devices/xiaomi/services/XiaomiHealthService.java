@@ -1006,9 +1006,12 @@ public class XiaomiHealthService extends AbstractXiaomiService {
         return activityFetcher;
     }
 
+    private boolean fetchTodayOnly;
+
     public void onFetchRecordedData(final int dataTypes) {
         LOG.debug("Fetch recorded data: {}", String.format("0x%08X", dataTypes));
-
+        fetchTodayOnly = dataTypes == nodomain.freeyourgadget.gadgetbridge.model.RecordedDataTypes.TYPE_TODAY
+                && getSupport().getDevice().getType() == nodomain.freeyourgadget.gadgetbridge.model.DeviceType.MIBAND11;
         fetchRecordedDataToday();
     }
 
@@ -1082,13 +1085,14 @@ public class XiaomiHealthService extends AbstractXiaomiService {
             }
             fileIds.add(fileId);
         }
-        if (subtype == CMD_ACTIVITY_FETCH_TODAY) {
+        final boolean fetchPast = subtype == CMD_ACTIVITY_FETCH_TODAY && !fetchTodayOnly;
+        if (fetchPast) {
             activityFetcher.setAwaitingPastResponse(true);
         }
 
         activityFetcher.fetch(fileIds);
 
-        if (subtype == CMD_ACTIVITY_FETCH_TODAY) {
+        if (fetchPast) {
             LOG.debug("Fetch recorded data from the past");
             fetchRecordedDataPast();
         } else if (subtype == CMD_ACTIVITY_FETCH_PAST) {
@@ -1155,6 +1159,15 @@ public class XiaomiHealthService extends AbstractXiaomiService {
                 return;
             }
             setRealtimeConsumer(RealtimeConsumer.ONE_SHOT, false);
+        }
+
+        if (getSupport().getDevice().getType() == nodomain.freeyourgadget.gadgetbridge.model.DeviceType.MIBAND11) {
+            final Intent live = new Intent("nodomain.freeyourgadget.gadgetbridge.band11.TODAY")
+                    .putExtra(GBDevice.EXTRA_DEVICE, getSupport().getDevice())
+                    .putExtra("steps", realTimeStats.hasSteps() ? realTimeStats.getSteps() : -1)
+                    .putExtra("calories", realTimeStats.hasCalories() ? realTimeStats.getCalories() : -1)
+                    .putExtra("heartRate", realTimeStats.getHeartRate());
+            LocalBroadcastManager.getInstance(getSupport().getContext()).sendBroadcast(live);
         }
 
         if (previousSteps == -1) {

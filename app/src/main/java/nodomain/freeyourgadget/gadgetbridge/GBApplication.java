@@ -573,7 +573,7 @@ public class GBApplication extends Application {
                 (selectedTheme.equals(context.getString(R.string.pref_theme_value_system)) || selectedTheme.equals(context.getString(R.string.pref_theme_value_dynamic)))) {
             return (resources.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         } else {
-            return selectedTheme.equals(context.getString(R.string.pref_theme_value_dark));
+            return selectedTheme.equals(context.getString(R.string.pref_theme_value_dark)) || isMinimalDarkEnabled();
         }
     }
 
@@ -588,7 +588,7 @@ public class GBApplication extends Application {
         final int nightMode;
         if (selectedTheme.equals(context.getString(R.string.pref_theme_value_light))) {
             nightMode = UiModeManager.MODE_NIGHT_NO;
-        } else if (selectedTheme.equals(context.getString(R.string.pref_theme_value_dark))) {
+        } else if (selectedTheme.equals(context.getString(R.string.pref_theme_value_dark)) || isMinimalDarkEnabled()) {
             nightMode = UiModeManager.MODE_NIGHT_YES;
         } else {
             nightMode = UiModeManager.MODE_NIGHT_AUTO;
@@ -600,7 +600,12 @@ public class GBApplication extends Application {
     }
 
     public static boolean isAmoledBlackEnabled() {
-        return prefs.getBoolean("pref_key_theme_amoled_black", false);
+        return !isMinimalDarkEnabled() && prefs.getBoolean("pref_key_theme_amoled_black", false);
+    }
+
+    public static boolean isMinimalDarkEnabled() {
+        return context.getString(R.string.pref_theme_value_minimal)
+                .equals(prefs.getString("pref_key_theme", ""));
     }
 
     public static boolean areDynamicColorsEnabled() {

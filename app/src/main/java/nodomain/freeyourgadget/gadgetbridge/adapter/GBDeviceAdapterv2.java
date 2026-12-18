@@ -92,7 +92,6 @@ import java.util.concurrent.TimeUnit;
 import nodomain.freeyourgadget.gadgetbridge.BuildConfig;
 import nodomain.freeyourgadget.gadgetbridge.GBApplication;
 import nodomain.freeyourgadget.gadgetbridge.R;
-import nodomain.freeyourgadget.gadgetbridge.activities.watchfaces.WatchFacesActivity;
 import nodomain.freeyourgadget.gadgetbridge.model.DeviceType;
 import nodomain.freeyourgadget.gadgetbridge.activities.DeviceDeleteActivity;
 import nodomain.freeyourgadget.gadgetbridge.activities.ControlCenterv2;
@@ -311,7 +310,6 @@ public class GBDeviceAdapterv2 extends ListAdapter<GBDevice, GBDeviceAdapterv2.V
         final GBDevice device = devicesListWithFolders.get(position);
 
         setItemMargin(holder, device);
-
         if (device instanceof GBDeviceFolder) {
             showDeviceFolder(holder, (GBDeviceFolder) device);
             return;
@@ -479,16 +477,14 @@ public class GBDeviceAdapterv2 extends ListAdapter<GBDevice, GBDeviceAdapterv2.V
 
     private boolean showInstallerItem(GBDevice device) {
         final DeviceCoordinator coordinator = device.getDeviceCoordinator();
-        return coordinator.supportsAppsManagement(device) || coordinator.supportsFlashing(device);
+        return device.getType() != DeviceType.MIBAND11
+                && (coordinator.supportsAppsManagement(device) || coordinator.supportsFlashing(device));
     }
 
     private void showDeviceSubmenu(final View v, final GBDevice device) {
         boolean deviceConnected = device.getState() != GBDevice.State.NOT_CONNECTED;
         PopupMenu menu = new PopupMenu(v.getContext(), v);
         menu.inflate(R.menu.fragment_devices_device_submenu);
-        if (device.getType() == DeviceType.MIBAND11) {
-            menu.getMenu().add(0, R.id.band11_cn_watch_faces_menu, 0, R.string.watch_faces_title);
-        }
 
         final boolean detailsShown = expandedDeviceAddress.equals(device.getAddress());
         boolean showInfoIcon = device.hasDeviceInfos() && !device.isBusy();
@@ -506,12 +502,7 @@ public class GBDeviceAdapterv2 extends ListAdapter<GBDevice, GBDeviceAdapterv2.V
             @Override
             public boolean onMenuItemClick(final MenuItem item) {
                 final int itemId = item.getItemId();
-                if (itemId == R.id.band11_cn_watch_faces_menu) {
-                    context.startActivity(new Intent(context,
-                            WatchFacesActivity.class)
-                            .putExtra(GBDevice.EXTRA_DEVICE, device.getAddress()));
-                    return true;
-                } else if (itemId == R.id.controlcenter_device_submenu_connect) {
+                if (itemId == R.id.controlcenter_device_submenu_connect) {
                     if (device.getState() != GBDevice.State.CONNECTED) {
                         showTransientSnackbar(R.string.controlcenter_snackbar_connecting);
                         handleDeviceConnect(device);

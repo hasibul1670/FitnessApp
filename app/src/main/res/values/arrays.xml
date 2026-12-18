@@ -17,13 +17,15 @@
     <string-array name="pref_theme_options">
         <item>@string/pref_theme_system</item>
         <item>@string/pref_theme_light</item>
-        <item>@string/pref_theme_dark</item>
+        <item>@string/zenpulse_theme_soft_dark</item>
+        <item>@string/zenpulse_theme_minimal_dark</item>
         <item>@string/pref_theme_dynamic</item>
     </string-array>
     <string-array name="pref_theme_values">
         <item>@string/pref_theme_value_system</item>
         <item>@string/pref_theme_value_light</item>
         <item>@string/pref_theme_value_dark</item>
+        <item>@string/pref_theme_value_minimal</item>
         <item>@string/pref_theme_value_dynamic</item>
     </string-array>
 

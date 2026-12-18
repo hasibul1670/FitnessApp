@@ -137,6 +137,9 @@ public abstract class AbstractGBActivity extends AppCompatActivity implements GB
         if (GBApplication.areContrastingSurfacesEnabled(dark)) {
             theme.applyStyle(GBApplication.getContrastingSurfacesOverlay(dark), true);
         }
+        if (dark && GBApplication.isMinimalDarkEnabled()) {
+            theme.applyStyle(R.style.ThemeOverlay_App_MinimalDark, true);
+        }
     }
 
     public static void init(GBActivity activity, int flags) {

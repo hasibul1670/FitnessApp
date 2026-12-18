@@ -1,10 +1,14 @@
 package nodomain.freeyourgadget.gadgetbridge.activities.pairing
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -143,8 +147,26 @@ class DevicePairingActivity : AbstractGBActivity() {
         binding.pairingAskBondCard.visibility = if (phase == PairingPhase.AskBond) View.VISIBLE else View.GONE
 
         if (phase is PairingPhase.Failed) {
-            binding.pairingError.text = phase.message
+            val message = phase.message
                 ?: getString(R.string.pairing_failed_connect, viewModel.candidate.name)
+            val miFitness = if (viewModel.isBand11 && !phase.isAuthKeyError &&
+                state.steps[PairingStep.CONNECT] == StepStatus.FAILED
+            ) {
+                MI_FITNESS_PACKAGES.firstOrNull(::canMiFitnessUseBluetooth)
+            } else {
+                null
+            }
+            binding.pairingError.text = if (miFitness != null) {
+                getString(R.string.pairing_band_11_mi_fitness_hint, message)
+            } else {
+                message
+            }
+            binding.pairingMiFitnessSettings.visibility = if (miFitness != null) View.VISIBLE else View.GONE
+            binding.pairingMiFitnessSettings.setOnClickListener {
+                if (miFitness != null) {
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", miFitness, null)))
+                }
+            }
             binding.pairingChangeAuthKey.visibility = if (phase.isAuthKeyError) View.VISIBLE else View.GONE
             binding.pairingErrorCard.visibility = View.VISIBLE
         } else {
@@ -157,6 +179,18 @@ class DevicePairingActivity : AbstractGBActivity() {
             setResult(RESULT_OK)
             finish()
         }
+    }
+
+    private fun canMiFitnessUseBluetooth(packageName: String): Boolean {
+        @Suppress("DEPRECATION")
+        val application = try {
+            packageManager.getApplicationInfo(packageName, 0)
+        } catch (_: PackageManager.NameNotFoundException) {
+            return false
+        }
+        return application.enabled && (Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            packageManager.checkPermission(Manifest.permission.BLUETOOTH_CONNECT, packageName) ==
+            PackageManager.PERMISSION_GRANTED)
     }
 
     private fun renderStep(row: ItemPairingStepBinding, step: PairingStep, status: StepStatus, state: PairingState) {
@@ -201,5 +235,6 @@ class DevicePairingActivity : AbstractGBActivity() {
 
         private const val REQUEST_CODE_ASSOCIATE = 1426
         private const val PENDING_ALPHA = 0.38f
+        private val MI_FITNESS_PACKAGES = listOf("com.mi.health", "com.xiaomi.wearable")
     }
 }

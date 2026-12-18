@@ -6,6 +6,8 @@ import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -28,11 +30,16 @@ import nodomain.freeyourgadget.gadgetbridge.database.Band11DataExport
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.setPadding
+import androidx.core.view.ViewCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
-import nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.Band11BackgroundSync
+import com.google.android.material.shape.MaterialShapeDrawable
+import com.google.android.material.shape.ShapeAppearanceModel
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.Band11ForegroundSync
 import nodomain.freeyourgadget.gadgetbridge.BuildConfig
 import nodomain.freeyourgadget.gadgetbridge.GBApplication
 import nodomain.freeyourgadget.gadgetbridge.R
@@ -40,7 +47,6 @@ import nodomain.freeyourgadget.gadgetbridge.activities.charts.ActivityChartsActi
 import nodomain.freeyourgadget.gadgetbridge.activities.discovery.DiscoveryActivityV2
 import nodomain.freeyourgadget.gadgetbridge.activities.preferences.HealthConnectPreferencesActivity
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice
-import nodomain.freeyourgadget.gadgetbridge.model.DeviceType
 import java.text.DateFormat
 import java.util.Date
 import kotlin.math.roundToInt
@@ -93,41 +99,124 @@ class PersonalSectionsFragment : Fragment() {
     }
 
     private fun showSettings(list: LinearLayout) {
-        list.addView(MaterialSwitch(requireContext()).apply {
+        val modes = resources.getStringArray(R.array.pref_theme_options).toList() +
+            getString(R.string.zenpulse_theme_amoled)
+        val values = resources.getStringArray(R.array.pref_theme_values).toList() +
+            getString(R.string.pref_theme_value_dark)
+        val prefs = GBApplication.getPrefs().preferences
+        val selected = prefs.getString("pref_key_theme", values.first())
+        val current = if (selected == getString(R.string.pref_theme_value_dark) && GBApplication.isAmoledBlackEnabled()) {
+            modes.lastIndex
+        } else {
+            values.indexOf(selected).coerceAtLeast(0)
+        }
+        list.settingsGroup(R.string.zenpulse_settings_appearance).setting(
+            getString(R.string.zenpulse_theme_current, modes[current]),
+            R.drawable.ic_settings,
+        ) {
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.zenpulse_theme)
+                .setSingleChoiceItems(modes.toTypedArray(), current) { dialog, position ->
+                    dialog.dismiss()
+                    if (position != current) {
+                        prefs.edit()
+                            .putString("pref_key_theme", values[position])
+                            .putBoolean("pref_key_theme_amoled_black", position == modes.lastIndex)
+                            .apply()
+                        LocalBroadcastManager.getInstance(requireContext())
+                            .sendBroadcast(Intent(GBApplication.ACTION_THEME_CHANGE))
+                    }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+
+        val band = list.settingsGroup(R.string.zenpulse_settings_band)
+        band.addView(MaterialSwitch(requireContext()).apply {
             setText(R.string.myband_background_sync)
+            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+            setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface))
+            setPaddingRelative(dp(16), dp(4), dp(16), 0)
             minHeight = dp(54)
-            isChecked = Band11BackgroundSync.isEnabled()
+            isChecked = Band11ForegroundSync.isEnabled()
             setOnCheckedChangeListener { _, enabled ->
-                Band11BackgroundSync.setEnabled(requireContext(), enabled)
+                Band11ForegroundSync.setEnabled(enabled)
             }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        list.caption(R.string.myband_background_sync_explanation)
-        list.link(R.string.first_start_permissions_title, R.drawable.ic_shield) {
+        band.addView(TextView(requireContext()).apply {
+            setText(R.string.myband_background_sync_explanation)
+            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
+            setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant))
+            setPaddingRelative(dp(16), 0, dp(16), dp(12))
+        })
+        band.setting(R.string.myband_diagnostics, R.drawable.ic_show_chart, ::showDiagnostics)
+        band.setting(R.string.myband_setup, R.drawable.ic_power_settings_new, ::showBackgroundGuide)
+
+        val phone = list.settingsGroup(R.string.zenpulse_settings_phone)
+        phone.setting(R.string.first_start_permissions_title, R.drawable.ic_shield) {
             startActivity(Intent(requireContext(), PermissionsActivity::class.java))
         }
-        list.link(R.string.myband_preferences, R.drawable.ic_settings) {
+        phone.setting(R.string.myband_preferences, R.drawable.ic_settings) {
             startActivity(Intent(requireContext(), SettingsActivity::class.java))
         }
-        list.link(R.string.myband_backups, R.drawable.ic_settings_backup_restore) {
-            startActivity(Intent(requireContext(), DataManagementActivity::class.java))
-        }
-        list.link(R.string.myband_export_json, R.drawable.ic_settings_backup_restore) {
-            if (canExport()) exportJson.launch("MyBand-health.json")
-        }
-        list.link(R.string.myband_export_csv, R.drawable.ic_settings_backup_restore) {
-            if (canExport()) exportCsv.launch("MyBand-health-csv.zip")
-        }
-        list.link(R.string.healthconnect_settings, R.drawable.ic_health) {
+        phone.setting(R.string.healthconnect_settings, R.drawable.ic_health) {
             startActivity(Intent(requireContext(), HealthConnectPreferencesActivity::class.java))
         }
-        list.link(R.string.myband_notification_access, R.drawable.ic_settings_applications) {
+        phone.setting(R.string.myband_notification_access, R.drawable.ic_settings_applications) {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
-        list.link(R.string.myband_setup, R.drawable.ic_power_settings_new, ::showBackgroundGuide)
-        list.link(R.string.myband_diagnostics, R.drawable.ic_show_chart, ::showDiagnostics)
-        list.link(R.string.myband_about, R.drawable.ic_dashboard) {
-            startActivity(Intent(requireContext(), AboutActivity::class.java))
+
+        val data = list.settingsGroup(R.string.zenpulse_settings_data)
+        data.setting(R.string.myband_backups, R.drawable.ic_settings_backup_restore) {
+            startActivity(Intent(requireContext(), DataManagementActivity::class.java))
         }
+        data.setting(R.string.myband_export_json, R.drawable.ic_settings_backup_restore) {
+            if (canExport()) exportJson.launch("MyBand-health.json")
+        }
+        data.setting(R.string.myband_export_csv, R.drawable.ic_settings_backup_restore) {
+            if (canExport()) exportCsv.launch("MyBand-health-csv.zip")
+        }
+    }
+
+    private fun LinearLayout.settingsGroup(title: Int): LinearLayout {
+        addView(TextView(context).apply {
+            setText(title)
+            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleMedium)
+            setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant))
+            setPaddingRelative(dp(4), dp(16), dp(4), dp(8))
+            ViewCompat.setAccessibilityHeading(this, true)
+        })
+        val backgroundColor = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainerLow)
+        val group = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            background = MaterialShapeDrawable(ShapeAppearanceModel.builder().setAllCornerSizes(dp(16).toFloat()).build()).apply {
+                fillColor = ColorStateList.valueOf(backgroundColor)
+            }
+        }
+        addView(group, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        return group
+    }
+
+    private fun LinearLayout.setting(title: Int, icon: Int, action: () -> Unit) =
+        setting(getString(title), icon, action)
+
+    private fun LinearLayout.setting(title: String, icon: Int, action: () -> Unit) {
+        val row = MaterialButton(context, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            isAllCaps = false
+            text = title
+            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+            setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface))
+            iconTint = ColorStateList.valueOf(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant))
+            backgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
+            strokeWidth = 0
+            minHeight = dp(56)
+            gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
+            setPaddingRelative(dp(16), dp(8), dp(16), dp(8))
+            setIconResource(icon)
+            iconPadding = dp(14)
+            setOnClickListener { action() }
+        }
+        addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
     private fun canExport(): Boolean {
@@ -236,8 +325,7 @@ class PersonalSectionsFragment : Fragment() {
         @JvmStatic
         fun create(health: Boolean) = PersonalSectionsFragment().apply { arguments = bundleOf(HEALTH to health) }
 
-        fun savedBand(): GBDevice? = GBApplication.app().deviceManager.devices
-            .firstOrNull { it.type == DeviceType.MIBAND11 }
+        fun savedBand(): GBDevice? = Band11ForegroundSync.savedBand()
 
         fun lastSaved(band: GBDevice?): Long = band?.let {
             GBApplication.getDeviceSpecificSharedPrefs(it.address).getLong("myband_last_saved", 0L)

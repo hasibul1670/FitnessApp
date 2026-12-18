@@ -9,7 +9,9 @@ colors:
   surface: '#FFFFFF'
   canvas-light: '#F7FAFA'
   text-light: '#142129'
-  text-dark: '#F4F8F8'
+  text-dark: '#D8E3E4'
+  minimal-dark: '#202628'
+  minimal-dark-surface: '#283032'
   active-energy: '#FFAA55'
 rounded:
   card: 20dp
@@ -21,3 +23,5 @@ spacing:
 ## Overview
 
 ZenPulse uses Manrope, restrained tonal surfaces and data-driven circular activity progress. See [ZenPulse Android design system](ZENPULSE_DESIGN_SYSTEM.md) and [brand guidelines](ZENPULSE_BRAND_GUIDELINES.md) for the implemented roles and presentation.
+
+Device places watch face actions under the band status. Settings groups quieter, left-aligned rows by task and exposes the selected color mode at the top. Minimal dark uses charcoal surfaces, tinted text and a muted mint for selected controls.

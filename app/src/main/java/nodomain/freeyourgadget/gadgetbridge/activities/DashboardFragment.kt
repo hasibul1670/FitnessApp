@@ -71,7 +71,8 @@ import nodomain.freeyourgadget.gadgetbridge.activities.discovery.DiscoveryActivi
 import nodomain.freeyourgadget.gadgetbridge.databinding.FragmentDashboardBinding
 import nodomain.freeyourgadget.gadgetbridge.devices.DeviceManager
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice
-import nodomain.freeyourgadget.gadgetbridge.model.RecordedDataTypes
+import nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.Band11ForegroundSync
+import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice.State
 import nodomain.freeyourgadget.gadgetbridge.util.BarShade
 import nodomain.freeyourgadget.gadgetbridge.util.DateTimeUtils
 import nodomain.freeyourgadget.gadgetbridge.util.kotlin.getDevice
@@ -142,14 +143,39 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
         viewModel.onSettingsClosed()
     }
 
+    private data class HomeHealth(val steps: Long? = null, val calories: Long? = null,
+                                  val heart: Int? = null, val oxygen: Int? = null)
+    private var dailyHealth = HomeHealth()
+    private var liveHealth = HomeHealth()
+    private var liveBand: GBDevice? = null
+
+    private fun updateLiveBand() {
+        val band = PersonalSectionsFragment.savedBand()?.takeIf { it.state == State.INITIALIZED }
+        if (band?.address == liveBand?.address) return
+        liveBand?.let { GBApplication.deviceService(it).onEnableRealtimeSteps(false) }
+        liveHealth = HomeHealth()
+        liveBand = band
+        band?.let { GBApplication.deviceService(it).onEnableRealtimeSteps(true) }
+    }
+
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
+                "nodomain.freeyourgadget.gadgetbridge.band11.TODAY" -> {
+                    if (liveBand?.address != intent.getDevice()?.address || liveBand == null) return
+                    liveHealth = HomeHealth(
+                        intent.getIntExtra("steps", -1).takeIf { it >= 0 }?.toLong() ?: liveHealth.steps,
+                        intent.getIntExtra("calories", -1).takeIf { it >= 0 }?.toLong() ?: liveHealth.calories,
+                        intent.getIntExtra("heartRate", 0).takeIf { it in 20..250 } ?: liveHealth.heart,
+                    )
+                    if (viewModel.uiState.value.isToday) _binding?.let { displayDailyActivity(it, dailyHealth) }
+                }
                 GBApplication.ACTION_NEW_DATA -> {
                     intent.getDevice()?.let(viewModel::onNewData)
                     renderDailyActivity(viewModel.uiState.value.date, force = true)
                 }
                 GBDevice.ACTION_DEVICE_CHANGED, DeviceManager.ACTION_DEVICES_CHANGED -> {
+                    if (isResumed) updateLiveBand()
                     renderBand()
                     renderDailyActivity(viewModel.uiState.value.date)
                 }
@@ -236,6 +262,7 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
         filter.addAction(GBApplication.ACTION_NEW_DATA)
         filter.addAction(GBDevice.ACTION_DEVICE_CHANGED)
         filter.addAction(DeviceManager.ACTION_DEVICES_CHANGED)
+        filter.addAction("nodomain.freeyourgadget.gadgetbridge.band11.TODAY")
         LocalBroadcastManager.getInstance(requireContext()).registerReceiver(receiver, filter)
         receiverRegistered = true
 
@@ -244,6 +271,7 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
 
     override fun onResume() {
         super.onResume()
+        updateLiveBand()
         renderBand()
         renderDailyActivity(viewModel.uiState.value.date, force = true)
         if (viewModel.consumeStartEditingRequest()) {
@@ -251,6 +279,12 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
         } else {
             editModeController?.startIfEditing()
         }
+    }
+
+    override fun onPause() {
+        liveBand?.let { GBApplication.deviceService(it).onEnableRealtimeSteps(false) }
+        liveBand = null
+        super.onPause()
     }
 
     override fun onDestroyView() {
@@ -350,7 +384,10 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
             displayDailyActivity(binding, status = R.string.zenpulse_activity_pair)
             return
         }
-        if (!sameRequest) displayDailyActivity(binding, status = R.string.zenpulse_activity_loading)
+        if (!sameRequest) {
+            dailyHealth = HomeHealth()
+            displayDailyActivity(binding, status = R.string.zenpulse_activity_loading)
+        }
         activityJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val scope = WidgetDataScope(DashboardQuery.forDay(date), listOf(band))
@@ -359,17 +396,30 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
                 val steps = if (coordinator.supportsStepCounter(band)) {
                     val sampleSteps = samples.sumOf { it.steps.coerceAtLeast(0).toLong() }
                     val day = GregorianCalendar.getInstance().apply { timeInMillis = scope.dayStart * 1000 }
-                    val recordedSteps = if (sampleSteps > 0) sampleSteps else scope.db { db ->
+                    val recordedSteps = scope.db { db ->
                         DailyTotals.withBand11StepSummary(db, day, band, sampleSteps)
                     }
                     // The Band 11 stores omitted per-minute step counts as zero.
-                    recordedSteps.takeIf { it > 0 }
+                    recordedSteps.takeIf { it > 0 || samples.any { sample -> sample.steps >= 0 } }
                 } else null
-                val calories = if (coordinator.supportsActiveCalories(band) && samples.any { it.activeCalories >= 0 }) {
+                val sampleCalories = if (coordinator.supportsActiveCalories(band) && samples.any { it.activeCalories >= 0 }) {
                     samples.sumOf { it.activeCalories.coerceAtLeast(0).toLong() } / 1000
                 } else null
-                displayDailyActivity(binding, steps, calories,
-                    if (steps == null && calories == null) R.string.zenpulse_activity_empty else null)
+                val heart = samples.maxByOrNull { if (it.heartRate in 20..250) it.timestamp else Int.MIN_VALUE }
+                    ?.heartRate?.takeIf { it in 20..250 }
+                val (summaryCalories, oxygen) = scope.db { db ->
+                    val session = db.daoSession
+                    val end = date.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toEpochSecond() - 1
+                    val summary = nodomain.freeyourgadget.gadgetbridge.devices.XiaomiDailySummarySampleProvider(band, session)
+                        .getAllSamples(scope.dayStart * 1000, end * 1000 + 999)
+                        .mapNotNull { it.activeCalories }.maxOrNull()?.toLong()
+                    val oxygen = if (coordinator.supportsSpo2(band)) coordinator.getSpo2SampleProvider(band, session)
+                        ?.getAllSamples(scope.dayStart * 1000, end * 1000 + 999)?.filter { it.spo2 in 1..100 }
+                        ?.maxByOrNull { it.timestamp }?.spo2 else null
+                    summary to oxygen
+                }
+                dailyHealth = HomeHealth(steps, listOfNotNull(sampleCalories, summaryCalories).maxOrNull(), heart, oxygen)
+                displayDailyActivity(binding, dailyHealth)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -379,8 +429,13 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
         }
     }
 
-    private fun displayDailyActivity(binding: FragmentDashboardBinding, steps: Long? = null,
-                                     calories: Long? = null, status: Int? = null) {
+    private fun displayDailyActivity(binding: FragmentDashboardBinding, health: HomeHealth = HomeHealth(),
+                                     status: Int? = null) {
+        val live = if (viewModel.uiState.value.isToday) liveHealth else HomeHealth()
+        val steps = listOfNotNull(health.steps, live.steps).maxOrNull()
+        val calories = listOfNotNull(health.calories, live.calories).maxOrNull()
+        binding.dailyHeart.text = (live.heart ?: health.heart)?.let { "$it bpm" } ?: getString(R.string.stats_empty_value)
+        binding.dailyOxygen.text = health.oxygen?.let { "$it%" } ?: getString(R.string.stats_empty_value)
         val user = ActivityUser()
         val stepFraction = steps?.let { count -> user.stepsGoal.takeIf { it > 0 }?.let { count.toFloat() / it } }
         val calorieFraction = calories?.let { count -> user.caloriesBurntGoal.takeIf { it > 0 }?.let { count.toFloat() / it } }
@@ -395,8 +450,6 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
         } else {
             null
         }
-        binding.dailyActivityCalories.visibility = if (calories == null && steps == null) View.GONE else View.VISIBLE
-        binding.dailyActivityCaloriesLabel.visibility = binding.dailyActivityCalories.visibility
         binding.dailyActivityStatus.text = status?.let { getString(it) }.orEmpty()
         binding.dailyActivityStatus.visibility = if (status == null) View.GONE else View.VISIBLE
         binding.dailyActivityRetry.visibility = if (status == R.string.zenpulse_activity_error) View.VISIBLE else View.GONE
@@ -423,23 +476,15 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
 
         val state = band.getStateString(requireContext())
         val battery = band.getBatteryLevel(0)
-        if (band.isInitialized) binding.bandStatus.setTextColor(MaterialColors.getColor(binding.bandStatus, R.attr.tab_pill))
-        binding.bandStatus.text = if (battery in 0..100) {
+        val ready = band.state == State.INITIALIZED
+        if (ready) binding.bandStatus.setTextColor(MaterialColors.getColor(binding.bandStatus, R.attr.tab_pill))
+        binding.bandStatus.text = if (ready && battery in 0..100) {
             getString(R.string.myband_status_parts, state, getString(R.string.myband_battery, battery))
         } else state
-        val lastSaved = PersonalSectionsFragment.formatTimestamp(PersonalSectionsFragment.lastSaved(band))
-        binding.bandLastSaved.visibility = if (lastSaved == null) View.GONE else View.VISIBLE
-        binding.bandLastSaved.text = lastSaved?.let { getString(R.string.myband_last_saved, it) }
-        binding.bandAction.isEnabled = !band.isBusy
-        binding.bandAction.setText(when {
-            band.isBusy -> R.string.myband_syncing
-            band.isInitialized -> R.string.myband_sync
-            else -> R.string.myband_connect
-        })
-        binding.bandAction.setOnClickListener {
-            val service = GBApplication.deviceService(band)
-            if (band.isInitialized) service.onFetchRecordedData(RecordedDataTypes.TYPE_SYNC) else service.connect()
-        }
+        binding.bandLastSaved.visibility = View.GONE
+        binding.bandAction.isEnabled = true
+        binding.bandAction.setText(R.string.myband_sync)
+        binding.bandAction.setOnClickListener { Band11ForegroundSync.requestSyncNow(band) }
     }
 
     private fun renderDate(state: DashboardUiState, binding: FragmentDashboardBinding) {

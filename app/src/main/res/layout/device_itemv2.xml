@@ -11,16 +11,16 @@
         style="?attr/materialCardViewFilledStyle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginEnd="12dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="16dp"
         android:layout_marginBottom="6dp"
         app:cardBackgroundColor="?attr/device_card_bg"
-        app:cardCornerRadius="20dp"
+        app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
         app:contentPaddingBottom="12dp"
         app:contentPaddingLeft="12dp"
-        app:contentPaddingRight="4dp"
+        app:contentPaddingRight="12dp"
         app:contentPaddingTop="12dp"
         app:strokeColor="?attr/stat_tile_border"
         app:strokeWidth="1dp">
@@ -121,9 +121,9 @@
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_margin="0dp"
-                    android:contentDescription="@string/candidate_item_device_image"
+                    android:contentDescription="@string/myband_device_options"
                     android:padding="12dp"
-                    android:tooltipText="@string/candidate_item_device_image"
+                    android:tooltipText="@string/myband_device_options"
                     app:srcCompat="@drawable/ic_more_vert" />
             </LinearLayout>
 

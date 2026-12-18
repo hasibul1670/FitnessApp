@@ -2,6 +2,7 @@
 import hashlib
 import io
 import json
+import struct
 import sys
 from collections import Counter
 from pathlib import Path
@@ -14,12 +15,22 @@ ASSETS = Path(__file__).resolve().parents[2] / "app/src/main/assets/watchfaces"
 
 def check(read):
     catalog = json.loads(read("catalog.json"))
-    assert len(catalog) == len({face["id"] for face in catalog}) == 30
-    assert Counter(face["collection"] for face in catalog) == {"dark": 10, "white": 10, "fitness": 10}
+    assert len(catalog) == len({face["id"] for face in catalog}) == 60
+    assert Counter(face["collection"] for face in catalog) == {"dark": 20, "white": 20, "fitness": 20}
     checksums = set()
+    package_ids = set()
     for face in catalog:
         assert face["target"] == "xiaomi-smart-band-11-cn"
-        assert face["package"] is None and face["status"] == "preview-only"
+        assert face["status"] == "installable" and face["package"] == f'packages/{face["id"]}.face'
+        package = read(face["package"])
+        assert hashlib.sha256(package).hexdigest() == face["packageSha256"]
+        assert package[:4] == bytes.fromhex("5aa53412")
+        face_id = package[40:56].split(b"\0", 1)[0].decode("ascii")
+        assert face_id == face["deviceId"] and face_id.isdigit() and face_id not in package_ids
+        package_ids.add(face_id)
+        preview_offset = struct.unpack_from("<I", package, 32)[0]
+        assert struct.unpack_from("<IHHI", package, preview_offset) == (0, 212, 520, 212 * 520 * 4)
+        assert len(package) - preview_offset == 12 + 212 * 520 * 4
         assert set(face["metrics"]) >= {"time", "steps", "calories", "heart", "oxygen", "battery"}
         expected = f'{face["collection"]}/{face["id"]}.png'
         assert face["preview"] == expected
@@ -31,14 +42,14 @@ def check(read):
             assert preview.getpixel((0, 0))[3] == 0 and preview.getpixel((212, 520))[3] == 255
             assert preview.resize((212, 520)).size == (212, 520)
             assert preview.resize((106, 260)).size == (106, 260)
-    assert len(checksums) == 30
+    assert len(checksums) == 60
 
 
 if __name__ == "__main__":
     check(lambda name: (ASSETS / name).read_bytes())
-    print("Local catalog: 30 unique CN previews and matching digests")
+    print("Local catalog: 60 previews and 60 unique Band 11 CN packages")
     if len(sys.argv) > 1:
         with ZipFile(sys.argv[1]) as apk:
             check(lambda name: apk.read("assets/watchfaces/" + name))
-            assert len([n for n in apk.namelist() if n.startswith("assets/watchfaces/")]) == 31
-        print("APK: 30 matching offline previews and catalog")
+            assert len([n for n in apk.namelist() if n.startswith("assets/watchfaces/")]) == 121
+        print("APK: 60 matching offline previews and Band 11 CN packages")

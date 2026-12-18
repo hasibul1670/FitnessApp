@@ -1,4 +1,18 @@
 <resources>
+    <string name="myband_device_options">Device options</string>
+    <string name="zenpulse_settings_appearance">Appearance</string>
+    <string name="zenpulse_settings_band">Band and sync</string>
+    <string name="zenpulse_settings_phone">Phone integration</string>
+    <string name="zenpulse_settings_data">Data and backup</string>
+    <string name="zenpulse_theme">Color mode</string>
+    <string name="zenpulse_theme_current">Color mode · %1$s</string>
+    <string name="zenpulse_theme_soft_dark">Soft dark</string>
+    <string name="zenpulse_theme_minimal_dark">Minimal dark</string>
+    <string name="zenpulse_theme_amoled">AMOLED black</string>
+    <string name="pairing_band_11_connection_timeout">Bluetooth connection timed out. Keep the band close, then tap Retry.</string>
+    <string name="pairing_band_11_initialization_timeout">Band setup timed out after Bluetooth connected. Keep the band close, then tap Retry.</string>
+    <string name="pairing_band_11_mi_fitness_hint">%1$s\n\nMi Fitness may reconnect to the band in the background. Open Mi Fitness settings, turn off its Nearby devices permission, then return and tap Retry.</string>
+    <string name="pairing_band_11_mi_fitness_settings">Open Mi Fitness settings</string>
     <string name="myband_key_instructions">Enter the 32-character hexadecimal key for this band from your authorised Mi Fitness setup. The optional 0x prefix is accepted. Reconnect after saving a replacement key.</string>
     <string name="myband_key_missing">Band 11 key is missing or cannot be opened. Enter the current key under Device → Authentication and reconnect.</string>
     <string name="myband_key_saved">Key saved. Disconnect and reconnect to use it.</string>
@@ -40,6 +54,6 @@
     <string name="myband_firmware_disabled">Band 11 firmware installation is disabled in ZenPulse.</string>
     <string name="myband_notification_access">Notification access</string>
     <string name="myband_background_sync">Automatic band sync</string>
-    <string name="myband_background_sync_explanation">Fetch activity on reconnect and about once an hour while the band is connected.</string>
+    <string name="myband_background_sync_explanation">Sync when ZenPulse opens and every minute it stays open. Use Sync now for a manual sync.</string>
     <string name="myband_discovery_nearby">Allow Nearby devices to find and connect to your band.</string>
 </resources>

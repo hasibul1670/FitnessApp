@@ -86,7 +86,9 @@ public class XiaomiInstallHandler implements InstallHandler {
             return;
         }
         final GenericItem installItem = new GenericItem();
-        if (helper.isWatchface() && device.getType() == nodomain.freeyourgadget.gadgetbridge.model.DeviceType.MIBAND11) {
+        final boolean band11Face = helper.isWatchface()
+                && device.getType() == nodomain.freeyourgadget.gadgetbridge.model.DeviceType.MIBAND11;
+        if (band11Face && !MiBand11CnWatchfaces.canInstall(device, helper)) {
             installActivity.setInfoText(mContext.getString(R.string.watch_faces_install_blocked));
             installActivity.setInstallEnabled(false);
             return;
@@ -166,7 +168,7 @@ public class XiaomiInstallHandler implements InstallHandler {
         throw new IllegalArgumentException("Coordinator is not a XiaomiCoordinator");
     }
 
-    private static boolean sameAspectRatio(final Size previewSize, final Size screenSize) {
+    static boolean sameAspectRatio(final Size previewSize, final Size screenSize) {
         if (previewSize.getWidth() > screenSize.getWidth() || previewSize.getHeight() > screenSize.getHeight()) {
             return false;
         }

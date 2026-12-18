@@ -8,4 +8,6 @@ A Band 11 .face editor also documents sample-based packaging for wallpaper and t
 
 A shared panel size or structurally readable file is insufficient proof of matching firmware and dynamic fields. An independent calibration on firmware 4.100.139 reports six custom faces and an ExceedQuantity response for a seventh. This app does not assume a storage count. [Band 11 calibration](https://github.com/sohamashodiya/miband-dev)
 
-Maximum upload size, exact supported sources, signing requirements for generated packages and transfers of these specific designs remain unverified. The project generator makes PNG assets and a catalogue. The APK contains zero wearable packages.
+ZenPulse ships 60 Vela packages generated from its original artwork and Roboto Mono digits. The 30 added in version 1.5.0 use a 12-hour clock with AM/PM. The packages subscribe to supported health and battery channels. A value stays at a dash until a reading is received. Data channel availability varies by firmware.
+
+To regenerate, run `python watchface-studio/generators/render.py`, then `python watchface-studio/generators/package_faces.py <path-to-watchface_tool>` with the directory containing the MIT-licensed `facebin.py` at commit `8bc6a48b2e819f0e540409f9b9c6c5669377538a`. The packer checks package IDs and round-trips the embedded files before updating the catalogue. [AIR-pixel packer](https://github.com/AIR-pixel/miband11-watchface-maker/tree/8bc6a48b2e819f0e540409f9b9c6c5669377538a/watchface-tool/watchface_tool)

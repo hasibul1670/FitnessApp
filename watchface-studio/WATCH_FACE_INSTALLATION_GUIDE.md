@@ -1,7 +1,8 @@
 # Watch face gallery and installed faces
 
-Open **ZenPulse Studio** from the dashboard’s band card or the Band 11 device’s overflow menu. The preview gallery works offline and without a paired band. Tap a card for a larger preview and use **Favourite** to save it locally.
+1. Open **Home → ZenPulse Studio** with your Band 11 CN connected.
+2. Find a design using its preview. Tap **Install** on the card to start the transfer. Keep the band close while the file is sent.
+3. Open Studio’s **Installed** tab. It shows the installed Studio designs with their original previews. Tap **Use face** to switch. **Active on band** appears after the band confirms the change.
+4. If the band reports its watch face limit, open an inactive face you want to replace, tap **Remove from band** and confirm. Then tap **Install** on your new face.
 
-**Installed faces** opens the existing device manager when an authenticated Band 11 reports a recognised mainland product identifier. The manager reads installed faces from the band and requests the list again after an activation response. The highlight is based on the active flag returned by the band. Removal is user-confirmed and applies only to faces the band reports as removable and inactive. The app never automatically removes a face.
-
-The 30 bundled designs are preview-only. Uploading a watch face to a Band 11 in this release is disabled because the build contains no verified package. This applies to the Android file installer as well.
+Studio requires an authenticated Band 11 CN. If the band reports a model number shared with the Global edition, enter the China product code from your Mi Fitness device record when prompted.

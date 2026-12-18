@@ -28,3 +28,33 @@ F07|Runner Edition|161106|fff8e8|fbc86c|split|steps,distance,calories,heart,oxyg
 F08|Energy Pro|1a0f00|fff5e6|ffb84d|focus|calories,steps,heart,oxygen,battery
 F09|Vital Signs|1b0c21|fff2ff|e8adfa|panel|heart,oxygen,steps,calories,battery
 F10|Ultimate Fitness|100d26|faf2ff|c3a7ff|grid|steps,calories,heart,oxygen,battery
+F11|Track Ready|081424|F0F8FF|6EDBFF|sport1|steps,heart,calories,oxygen,battery
+F12|Heart Lab|200D18|FFEFF4|FF87B1|sport2|heart,steps,oxygen,calories,battery
+F13|Oxygen Flow|071B18|E6FFF8|70EFCB|sport3|oxygen,heart,steps,calories,battery
+F14|Energy Sprint|211205|FFF4D9|FFB950|sport4|calories,steps,heart,oxygen,battery
+F15|Endurance|100E26|F5EDFF|BEA0FF|sport5|steps,heart,distance,calories,battery,oxygen
+F16|Training Log|171C14|F2FFDE|C6E86C|sport6|heart,steps,calories,oxygen,battery
+F17|Step Engine|1B1711|FFF8E8|FFD484|sport7|steps,calories,heart,oxygen,battery
+F18|Vital Pair|0D1520|ECF7FF|9DBDFF|sport8|heart,oxygen,steps,calories,battery
+F19|Circuit Log|1D0B18|FFF0FE|F4A8E6|sport9|calories,heart,steps,oxygen,battery
+F20|Peak Session|071B22|EFFCFF|61E8F4|sport10|steps,heart,oxygen,calories,battery
+D11|Arctic Night|0B182F|EAF5FF|68BEFF|sport1|steps,calories,heart,oxygen,battery
+D12|Berry Voltage|220F25|FFEAF8|FD91D3|sport2|heart,calories,steps,oxygen,battery
+D13|Jade Signal|071A1B|E2FFF6|50EBBB|sport3|oxygen,steps,heart,calories,battery
+D14|Amber Orbit|201506|FFF3CA|FFCA66|sport4|calories,heart,steps,oxygen,battery
+D15|Ultraviolet|140B2E|F9EDFF|B89AFF|sport5|steps,oxygen,heart,calories,battery
+D16|Laser Lime|192006|F7FFD9|C3F45C|sport6|steps,heart,oxygen,calories,battery
+D17|Coral Current|231016|FFF3EF|FF927D|sport7|heart,steps,oxygen,calories,battery
+D18|Deep Lagoon|061B29|E8FDFF|66DDFA|sport8|oxygen,steps,calories,heart,battery
+D19|Cherry Slate|221019|FFF5F1|FF8397|sport9|heart,oxygen,steps,calories,battery
+D20|Copper Prism|251318|FFF3E5|FFB59D|sport10|steps,oxygen,heart,calories,battery
+W11|Sky Paper|E8F5FF|102846|15588F|sport1|steps,heart,calories,oxygen,battery
+W12|Rose Quartz|FFF0F4|40172A|9D2858|sport2|heart,steps,calories,oxygen,battery
+W13|Mint Studio|E5FBF2|142E26|16654F|sport3|oxygen,steps,heart,calories,battery
+W14|Peach Arc|FFF0DF|382113|95440E|sport4|calories,heart,steps,oxygen,battery
+W15|Lilac Sheet|F3EBFF|2E194E|6836A4|sport5|steps,heart,calories,oxygen,battery
+W16|Citrus Ledger|FBF9DB|29280D|625409|sport6|steps,oxygen,heart,calories,battery
+W17|Glacier Grid|EAF8FA|16313A|24646C|sport7|oxygen,steps,heart,calories,battery
+W18|Apricot Pair|FFF4E8|48271B|974C21|sport8|heart,calories,steps,oxygen,battery
+W19|Orchid Log|FDF0FC|38143D|8F3197|sport9|heart,steps,calories,oxygen,battery
+W20|Aqua Prism|E5F9F9|122F3B|12616A|sport10|steps,calories,heart,oxygen,battery

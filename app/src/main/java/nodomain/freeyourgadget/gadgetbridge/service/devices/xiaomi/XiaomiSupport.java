@@ -48,7 +48,6 @@ import nodomain.freeyourgadget.gadgetbridge.devices.xiaomi.XiaomiCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.xiaomi.XiaomiFWHelper;
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
 import nodomain.freeyourgadget.gadgetbridge.model.DeviceType;
-import nodomain.freeyourgadget.gadgetbridge.model.RecordedDataTypes;
 import nodomain.freeyourgadget.gadgetbridge.model.Alarm;
 import nodomain.freeyourgadget.gadgetbridge.model.CalendarEventSpec;
 import nodomain.freeyourgadget.gadgetbridge.model.CallSpec;
@@ -474,10 +473,6 @@ public class XiaomiSupport extends AbstractBluetoothDeviceSupport {
 
         for (final AbstractXiaomiService service : mServiceMap.values()) {
             service.initialize();
-        }
-        if (getDevice().getType() == DeviceType.MIBAND11
-                && Band11BackgroundSync.isEnabled()) {
-            healthService.onFetchRecordedData(RecordedDataTypes.TYPE_SYNC);
         }
     }
 

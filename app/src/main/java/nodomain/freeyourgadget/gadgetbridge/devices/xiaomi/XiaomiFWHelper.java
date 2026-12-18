@@ -93,6 +93,7 @@ public class XiaomiFWHelper {
     private boolean valid;
     private boolean typeFirmware;
     private boolean typeWatchface;
+    private boolean velaWatchface;
     private boolean typeRpk;
 
     private String id;
@@ -112,8 +113,8 @@ public class XiaomiFWHelper {
             return;
         }
 
-        final int maxExpectedFileSize = 1024 * 1024 * 128; // 64MB
 
+        final int maxExpectedFileSize = 128 * 1024 * 1024;
         if (uriHelper.getFileSize() > maxExpectedFileSize) {
             LOG.warn("Firmware size is larger than the maximum expected file size of {}", maxExpectedFileSize);
             return;
@@ -126,7 +127,12 @@ public class XiaomiFWHelper {
             return;
         }
 
-        parseBytes();
+        try {
+            parseBytes();
+        } catch (IndexOutOfBoundsException | java.nio.BufferUnderflowException | IllegalArgumentException e) {
+            LOG.warn("Malformed Xiaomi package", e);
+            valid = false;
+        }
     }
 
     public boolean isValid() {
@@ -135,6 +141,10 @@ public class XiaomiFWHelper {
 
     public boolean isWatchface() {
         return typeWatchface;
+    }
+
+    public boolean isVelaWatchface() {
+        return velaWatchface;
     }
 
     public boolean isFirmware() {
@@ -183,6 +193,7 @@ public class XiaomiFWHelper {
             assert id != null;
             valid = true;
             typeWatchface = true;
+            velaWatchface = fw[2] == 0x34 && fw[3] == 0x12;
         } else if (parseAsWatchfaceV3()) {
             valid = true;
             typeWatchface = true;
@@ -315,6 +326,9 @@ public class XiaomiFWHelper {
         final int height = bb.getShort() & 0xffff;
         final int bitmapSize = bb.getInt();
 
+        if (bitmapSize <= 0 || bitmapSize > bb.remaining()) {
+            return null;
+        }
         byte[] bitmapData = new byte[bitmapSize];
         bb.get(bitmapData);
 
@@ -359,7 +373,7 @@ public class XiaomiFWHelper {
             return -1;
         }
 
-        if (previewOffset + 12 > fw.length) {
+        if (previewOffset > fw.length - 12) {
             LOG.debug("No preview available (header out-of-bounds)");
             return -1;
         }
@@ -386,7 +400,7 @@ public class XiaomiFWHelper {
     }
 
     private boolean parseAsWatchface() {
-        if (fw[0] != (byte) 0x5A || fw[1] != (byte) 0xA5) {
+        if (fw.length < 0x7c || fw[0] != (byte) 0x5A || fw[1] != (byte) 0xA5) {
             LOG.warn("File header not a watchface");
             return false;
         }

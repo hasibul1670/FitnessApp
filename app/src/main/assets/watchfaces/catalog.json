@@ -14,8 +14,10 @@
       "oxygen",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/d01.face",
+    "packageSha256": "e75af00b8bb0ea76e924e0864470da29a3aacaad6f2ac88a46cba703f2910f72",
+    "deviceId": "9317034201"
   },
   {
     "id": "d02",
@@ -32,8 +34,10 @@
       "oxygen",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/d02.face",
+    "packageSha256": "2f03c83c8877c06033035a3f621265e1ef180a7faa2af75c1a1bcbed755b1598",
+    "deviceId": "9317034202"
   },
   {
     "id": "d03",
@@ -50,8 +54,10 @@
       "calories",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/d03.face",
+    "packageSha256": "6a0d15db1086e69727c16f498f8f307efd03078ff873b594a9fa3771dd215faf",
+    "deviceId": "9317034203"
   },
   {
     "id": "d04",
@@ -68,8 +74,10 @@
       "oxygen",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/d04.face",
+    "packageSha256": "d603889fbf3169a8d25d42ff313933c8a70afdd7f22f30addb643bd4479268b9",
+    "deviceId": "9317034204"
   },
   {
     "id": "d05",
@@ -86,8 +94,10 @@
       "calories",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/d05.face",
+    "packageSha256": "6833964c74c60ad7975d1f8d5fb1ffd160a7b76256376b8cc87cc10c1bef9b79",
+    "deviceId": "9317034205"
   },
   {
     "id": "d06",
@@ -104,8 +114,10 @@
       "heart",
       "oxygen"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/d06.face",
+    "packageSha256": "7ad129536f44ce0c4dbd8aff2cc1b297f3720ae82bedd44fa9fecc1b36260939",
+    "deviceId": "9317034206"
   },
   {
     "id": "d07",
@@ -122,8 +134,10 @@
       "oxygen",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/d07.face",
+    "packageSha256": "c7ed07a0caf2b1b956a48aab5c6a3e3ece7e6d87c26783196d62c48e8edf953f",
+    "deviceId": "9317034207"
   },
   {
     "id": "d08",
@@ -140,8 +154,10 @@
       "oxygen",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/d08.face",
+    "packageSha256": "663a2460646de945663410c459a912ea3bdcd39a5dfe1479810903ca548927aa",
+    "deviceId": "9317034208"
   },
   {
     "id": "d09",
@@ -158,8 +174,10 @@
       "calories",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/d09.face",
+    "packageSha256": "50337fa052e68357e09476379fee4a857b0312e93e5321692586810b751bab2a",
+    "deviceId": "9317034209"
   },
   {
     "id": "d10",
@@ -176,8 +194,10 @@
       "calories",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/d10.face",
+    "packageSha256": "57ccbd190d62f008d4ddbe5670e0a593d6baca52815ff975f04c51ec3bc2d567",
+    "deviceId": "9317034210"
   },
   {
     "id": "w01",
@@ -194,8 +214,10 @@
       "oxygen",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/w01.face",
+    "packageSha256": "1db562a4cc8c3fbff905c31dd6d9d2be68b282520a77f68e5b7ab1b9a7f6462c",
+    "deviceId": "9317034211"
   },
   {
     "id": "w02",
@@ -212,8 +234,10 @@
       "calories",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/w02.face",
+    "packageSha256": "1e368ec2b84da0265ac9840fba29cb9c2e8ca6ed76133b1a4b10ca6512939c1a",
+    "deviceId": "9317034212"
   },
   {
     "id": "w03",
@@ -230,8 +254,10 @@
       "calories",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/w03.face",
+    "packageSha256": "0f8193d36843ceca651656d6709089b68926f20636a225f301f4b71e282d9b91",
+    "deviceId": "9317034213"
   },
   {
     "id": "w04",
@@ -248,8 +274,10 @@
       "oxygen",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/w04.face",
+    "packageSha256": "843f508d97f811efed47a6db580227d730aa2549f9806b63ded42d22fe26ed93",
+    "deviceId": "9317034214"
   },
   {
     "id": "w05",
@@ -266,8 +294,10 @@
       "calories",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/w05.face",
+    "packageSha256": "3e00862006cec4c13a9034c159e223d1e06d14b2276bede458d3a7fa151e4f73",
+    "deviceId": "9317034215"
   },
   {
     "id": "w06",
@@ -284,8 +314,10 @@
       "heart",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/w06.face",
+    "packageSha256": "73568d6cee8b2dd9715519e278de77237fa0e5b1d496f3e23ea9146fc4d9c748",
+    "deviceId": "9317034216"
   },
   {
     "id": "w07",
@@ -302,8 +334,10 @@
       "calories",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/w07.face",
+    "packageSha256": "3db39c274ae3ac0cf94651b7aa8b73059a46cfd2b77121df5ddc32d0323d8316",
+    "deviceId": "9317034217"
   },
   {
     "id": "w08",
@@ -320,8 +354,10 @@
       "steps",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/w08.face",
+    "packageSha256": "084fb4c371cd6ef264d527f05511a652cd63d7bde46975e67135d7fcc21df56a",
+    "deviceId": "9317034218"
   },
   {
     "id": "w09",
@@ -338,8 +374,10 @@
       "oxygen",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/w09.face",
+    "packageSha256": "b4d95d0ccb71dd523cfeb8b2382753d2313adebd2a4892a816f8c4fed70a619f",
+    "deviceId": "9317034219"
   },
   {
     "id": "w10",
@@ -356,8 +394,10 @@
       "oxygen",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/w10.face",
+    "packageSha256": "a62d3707cadaf9197bd0ca0f2487188dd1ba9fc5574596836cf9559460148a87",
+    "deviceId": "9317034220"
   },
   {
     "id": "f01",
@@ -374,8 +414,10 @@
       "oxygen",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/f01.face",
+    "packageSha256": "855983df515fdd2f759e94edbf2cfac0c82517cc28df5d69db1730615090055e",
+    "deviceId": "9317034221"
   },
   {
     "id": "f02",
@@ -392,8 +434,10 @@
       "calories",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/f02.face",
+    "packageSha256": "5d9d427e300dc9558c55e8ab736017b451220928045c907eb28618d13928ed1f",
+    "deviceId": "9317034222"
   },
   {
     "id": "f03",
@@ -410,8 +454,10 @@
       "oxygen",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/f03.face",
+    "packageSha256": "b9c5429ec2338c9d4b5c286c10f4b5bb6f464b9425767e43d9c61500fdcd944c",
+    "deviceId": "9317034223"
   },
   {
     "id": "f04",
@@ -428,8 +474,10 @@
       "steps",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/f04.face",
+    "packageSha256": "973f80811c1d2c330dc23c96c77741059e9f1aa03b1259e7be41981cf33f716f",
+    "deviceId": "9317034224"
   },
   {
     "id": "f05",
@@ -446,8 +494,10 @@
       "oxygen",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/f05.face",
+    "packageSha256": "be59ab3eaff7ab4ace9d5caf17099c83e08831d6a98bff9d11372a3c9a4b87b2",
+    "deviceId": "9317034225"
   },
   {
     "id": "f06",
@@ -464,8 +514,10 @@
       "oxygen",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/f06.face",
+    "packageSha256": "042216d71e6ba9854faf78ba6d0ca3ee57bb70c925337f23341d94c9cdc50b52",
+    "deviceId": "9317034226"
   },
   {
     "id": "f07",
@@ -483,8 +535,10 @@
       "oxygen",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/f07.face",
+    "packageSha256": "10278acc8f0497342ad31d8436f0b20bc0aeefa36be94f3f3f9e0f566ca8c276",
+    "deviceId": "9317034227"
   },
   {
     "id": "f08",
@@ -501,8 +555,10 @@
       "oxygen",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/f08.face",
+    "packageSha256": "1982fca5fd5b0520770dbbdd46ea4c87e0d540ae3db1ae0f45b199f0309d497e",
+    "deviceId": "9317034228"
   },
   {
     "id": "f09",
@@ -519,8 +575,10 @@
       "calories",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/f09.face",
+    "packageSha256": "123d6885758d4395fbe0672d3a597963fca500d152ec8067a442d4db75c700e4",
+    "deviceId": "9317034229"
   },
   {
     "id": "f10",
@@ -537,7 +595,610 @@
       "oxygen",
       "battery"
     ],
-    "status": "preview-only",
-    "package": null
+    "status": "installable",
+    "package": "packages/f10.face",
+    "packageSha256": "2a64924bfda6a70dbb4e44dd1b2bee5386d7dbabb783fa5b59c8bbc67441d76a",
+    "deviceId": "9317034230"
+  },
+  {
+    "id": "f11",
+    "name": "Track Ready",
+    "collection": "fitness",
+    "preview": "fitness/f11.png",
+    "previewSha256": "0e115b2c4a36f6bc4ce8e8f257ed0e549b6e49277c75c4c5bc3c1cd766147a6a",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "heart",
+      "calories",
+      "oxygen",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/f11.face",
+    "packageSha256": "368026787870adffc9cf63e58f1824fb1097ca0a4b687d1faa0520e70bf57a42",
+    "deviceId": "9317034231"
+  },
+  {
+    "id": "f12",
+    "name": "Heart Lab",
+    "collection": "fitness",
+    "preview": "fitness/f12.png",
+    "previewSha256": "cb59fb930157f354716b8868ed4b950dc42410b879243d3cb3f8d1952a2b661f",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "heart",
+      "steps",
+      "oxygen",
+      "calories",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/f12.face",
+    "packageSha256": "8287491ecb723dff2be2014063e696e6a5aa4a63ee8044674fb02eb030be4e92",
+    "deviceId": "9317034232"
+  },
+  {
+    "id": "f13",
+    "name": "Oxygen Flow",
+    "collection": "fitness",
+    "preview": "fitness/f13.png",
+    "previewSha256": "e963fa6011377af01fabd64ef22a24fc8899d586548b735256331a9f1eb2ebdd",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "oxygen",
+      "heart",
+      "steps",
+      "calories",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/f13.face",
+    "packageSha256": "2a2bc94b759aa71f4fb952e70389a8bdbf47f4ffb289c45187217033e85221af",
+    "deviceId": "9317034233"
+  },
+  {
+    "id": "f14",
+    "name": "Energy Sprint",
+    "collection": "fitness",
+    "preview": "fitness/f14.png",
+    "previewSha256": "c3736034d779bea63243a6124f6a59ed055d3fb7d50842c655e85389a5b5cfb1",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "calories",
+      "steps",
+      "heart",
+      "oxygen",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/f14.face",
+    "packageSha256": "7c8273cefa91a35204d2465b8823ee28cc662fe3b55fc0fa8ea518eb32dd6121",
+    "deviceId": "9317034234"
+  },
+  {
+    "id": "f15",
+    "name": "Endurance",
+    "collection": "fitness",
+    "preview": "fitness/f15.png",
+    "previewSha256": "05b0982d09c7f25fb797bf54ad67c6fe12bc37c74a252cfe2f412d6331ffd11b",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "heart",
+      "distance",
+      "calories",
+      "battery",
+      "oxygen"
+    ],
+    "status": "installable",
+    "package": "packages/f15.face",
+    "packageSha256": "047b2baf49aabf67b4bf3f8017d64df22956f957019de8a6d9437e662dc8fba8",
+    "deviceId": "9317034235"
+  },
+  {
+    "id": "f16",
+    "name": "Training Log",
+    "collection": "fitness",
+    "preview": "fitness/f16.png",
+    "previewSha256": "bdfdcbca8b7f8d8a1cb683334d3df8ae306a331d3ffaed218611f930ae7ed73e",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "heart",
+      "steps",
+      "calories",
+      "oxygen",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/f16.face",
+    "packageSha256": "b259949835c5ee9db2198961229125d4890d2af0dade747fecaa55badd8d262d",
+    "deviceId": "9317034236"
+  },
+  {
+    "id": "f17",
+    "name": "Step Engine",
+    "collection": "fitness",
+    "preview": "fitness/f17.png",
+    "previewSha256": "524d6e508def203f9ef53cce30ecbec9d830c672f072e3f3f53dc4b650c4e408",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "calories",
+      "heart",
+      "oxygen",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/f17.face",
+    "packageSha256": "57028703abefad2bfabb98ee1b6bb2daf09c0ff2cf759e260166f709d02178d0",
+    "deviceId": "9317034237"
+  },
+  {
+    "id": "f18",
+    "name": "Vital Pair",
+    "collection": "fitness",
+    "preview": "fitness/f18.png",
+    "previewSha256": "a5c3390d817bfde32db4d780e06c6ec1fc98dbdea5af7214d81efbe533d57ba6",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "heart",
+      "oxygen",
+      "steps",
+      "calories",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/f18.face",
+    "packageSha256": "dc29a22ec03cdfe95aa98ea9c0ded5067ba80f4b00f8a7f8846646da9bf635cc",
+    "deviceId": "9317034238"
+  },
+  {
+    "id": "f19",
+    "name": "Circuit Log",
+    "collection": "fitness",
+    "preview": "fitness/f19.png",
+    "previewSha256": "2cf737df0ee3676b8b6885a3360536982293d6cc8f8e52aab233d9d2e63dd14f",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "calories",
+      "heart",
+      "steps",
+      "oxygen",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/f19.face",
+    "packageSha256": "cf53275ec11a89ebf55406aa2ae4b3859d6b31046d721914fb9455f0f14f2ef7",
+    "deviceId": "9317034239"
+  },
+  {
+    "id": "f20",
+    "name": "Peak Session",
+    "collection": "fitness",
+    "preview": "fitness/f20.png",
+    "previewSha256": "59138a1bcc3d741a4dc7012101ea0d4f14b8872a44746390c047bc30696a264d",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "heart",
+      "oxygen",
+      "calories",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/f20.face",
+    "packageSha256": "60a8f674cd43c72c461e64a69a3a8da6103e224adc50ae12d87fb621e6ea3b58",
+    "deviceId": "9317034240"
+  },
+  {
+    "id": "d11",
+    "name": "Arctic Night",
+    "collection": "dark",
+    "preview": "dark/d11.png",
+    "previewSha256": "22667091ea0ec13767a1c7c62f641624c14912b646455c30d6503f48a88827f3",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "calories",
+      "heart",
+      "oxygen",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/d11.face",
+    "packageSha256": "d15a69fb5846fa38c269ba9e6e00a7022987b96a0cdd54cac139d95c4134f24f",
+    "deviceId": "9317034241"
+  },
+  {
+    "id": "d12",
+    "name": "Berry Voltage",
+    "collection": "dark",
+    "preview": "dark/d12.png",
+    "previewSha256": "dfc221983b266bd88df2aa448f7a2c0e30e9cc637ceb749e900feb3bcf33ed1f",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "heart",
+      "calories",
+      "steps",
+      "oxygen",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/d12.face",
+    "packageSha256": "a49c56817ed218320ec925c91c68b63a531734f85d56dea0c3b2db10b8875395",
+    "deviceId": "9317034242"
+  },
+  {
+    "id": "d13",
+    "name": "Jade Signal",
+    "collection": "dark",
+    "preview": "dark/d13.png",
+    "previewSha256": "1438a948f6f2d67d2110963d3094fe5b873f446c04357435c78d8701f97ef3c6",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "oxygen",
+      "steps",
+      "heart",
+      "calories",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/d13.face",
+    "packageSha256": "6ba7f00f6a3933625c1994e624afa6d604db3fb2c6a414647d1dfc3f6731aab2",
+    "deviceId": "9317034243"
+  },
+  {
+    "id": "d14",
+    "name": "Amber Orbit",
+    "collection": "dark",
+    "preview": "dark/d14.png",
+    "previewSha256": "f52c3a09d95f1075d6fab56cf43370c43c3c7fc902a790687ddf77e512c7784e",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "calories",
+      "heart",
+      "steps",
+      "oxygen",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/d14.face",
+    "packageSha256": "27ca8094a11bca2e537d0f9fea470df4799d8772967c7115adc37e7628e39d84",
+    "deviceId": "9317034244"
+  },
+  {
+    "id": "d15",
+    "name": "Ultraviolet",
+    "collection": "dark",
+    "preview": "dark/d15.png",
+    "previewSha256": "3ca5229e0b6066710f61cd0d3b17562ceb2d3dea6b3c0391a7a067ee2fc7c1cf",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "oxygen",
+      "heart",
+      "calories",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/d15.face",
+    "packageSha256": "188917b5c15f4c63be690214cde05ba264989269fb73805abb177a3d8b7446c4",
+    "deviceId": "9317034245"
+  },
+  {
+    "id": "d16",
+    "name": "Laser Lime",
+    "collection": "dark",
+    "preview": "dark/d16.png",
+    "previewSha256": "92656c364c63701fa6c5cd0295fc47389a2cd085feff8150194c6a04fbf9a0e1",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "heart",
+      "oxygen",
+      "calories",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/d16.face",
+    "packageSha256": "e856879f84744ed6f1917d9f7efd522cd4a88e4634d37a74a94a83bf31b5bbf8",
+    "deviceId": "9317034246"
+  },
+  {
+    "id": "d17",
+    "name": "Coral Current",
+    "collection": "dark",
+    "preview": "dark/d17.png",
+    "previewSha256": "be5a327321a7a2c0bf86d5cca5ed22468eff94d3fb1fe5779fb43447cb62cb42",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "heart",
+      "steps",
+      "oxygen",
+      "calories",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/d17.face",
+    "packageSha256": "7da91fa83298ebf3135f280fba478859df26542dc3b4ba4d3d59aadb2a75df89",
+    "deviceId": "9317034247"
+  },
+  {
+    "id": "d18",
+    "name": "Deep Lagoon",
+    "collection": "dark",
+    "preview": "dark/d18.png",
+    "previewSha256": "745b01176370c4ac19ce1834a549468eac9a596db9f4580a3722cb0ae754cf2a",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "oxygen",
+      "steps",
+      "calories",
+      "heart",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/d18.face",
+    "packageSha256": "a2890d319e1ffaa031ada20a7b8ec001e0ff264471a08ae1e606f065421625af",
+    "deviceId": "9317034248"
+  },
+  {
+    "id": "d19",
+    "name": "Cherry Slate",
+    "collection": "dark",
+    "preview": "dark/d19.png",
+    "previewSha256": "062b21f5255c1bbdbe67f5379b51ae01c6d0be0e0e3598818d04aef5f4166768",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "heart",
+      "oxygen",
+      "steps",
+      "calories",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/d19.face",
+    "packageSha256": "4b033baf23dc5ab0a1da19bcf6be09c8a9237b1a807bd7ecf18d255ee379a6df",
+    "deviceId": "9317034249"
+  },
+  {
+    "id": "d20",
+    "name": "Copper Prism",
+    "collection": "dark",
+    "preview": "dark/d20.png",
+    "previewSha256": "44542650956d3e0af52cd94be33a704d2868efe174ca4aa3deba948e3f3c228f",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "oxygen",
+      "heart",
+      "calories",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/d20.face",
+    "packageSha256": "d21431792275253b00a22c36a8b7fd5207049c6f9caa1138a67f9bfe1a7a575b",
+    "deviceId": "9317034250"
+  },
+  {
+    "id": "w11",
+    "name": "Sky Paper",
+    "collection": "white",
+    "preview": "white/w11.png",
+    "previewSha256": "db421edf5cf0be595b37d28989910e5dadfdfdbe4acfd6983f35a70944d8b32a",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "heart",
+      "calories",
+      "oxygen",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/w11.face",
+    "packageSha256": "3d7a3a5914b5a146b639b1701f30fd3ab3df68f3b749b771e51a9b9c937aede2",
+    "deviceId": "9317034251"
+  },
+  {
+    "id": "w12",
+    "name": "Rose Quartz",
+    "collection": "white",
+    "preview": "white/w12.png",
+    "previewSha256": "3e14a0da86129a475b5e911cd0c72702cda7ada3476414f961f2487c8381c4c8",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "heart",
+      "steps",
+      "calories",
+      "oxygen",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/w12.face",
+    "packageSha256": "eb3e6c04b8a0a9519e9c324ae0b629fc279f07ff874e622611fbee9336bb2fcb",
+    "deviceId": "9317034252"
+  },
+  {
+    "id": "w13",
+    "name": "Mint Studio",
+    "collection": "white",
+    "preview": "white/w13.png",
+    "previewSha256": "e77e623d446ce1c45aa3baa1cafa77cbe5d2b8afc072505d29934a299b6cfc2e",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "oxygen",
+      "steps",
+      "heart",
+      "calories",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/w13.face",
+    "packageSha256": "2bc574a36acc96bd9a12f6dfca9ecb89f71a841f9474248ed622610d41c79ce9",
+    "deviceId": "9317034253"
+  },
+  {
+    "id": "w14",
+    "name": "Peach Arc",
+    "collection": "white",
+    "preview": "white/w14.png",
+    "previewSha256": "2ce54979bf2acd0e8893927d117a03cd5bdd1f5a9cbc161d3ea75e7ca784b651",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "calories",
+      "heart",
+      "steps",
+      "oxygen",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/w14.face",
+    "packageSha256": "3c4188d6d69c377522e517dd785711d5315224f62cb0551f2c3ecfe88c5f35be",
+    "deviceId": "9317034254"
+  },
+  {
+    "id": "w15",
+    "name": "Lilac Sheet",
+    "collection": "white",
+    "preview": "white/w15.png",
+    "previewSha256": "daff8233146734e765304d89cb601edbbdfa5e006dbbca691840d3237755a281",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "heart",
+      "calories",
+      "oxygen",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/w15.face",
+    "packageSha256": "553f81d3229cb80f79c2fc98274bc8225d5a33fa7f93dec2ae5ab44761018734",
+    "deviceId": "9317034255"
+  },
+  {
+    "id": "w16",
+    "name": "Citrus Ledger",
+    "collection": "white",
+    "preview": "white/w16.png",
+    "previewSha256": "7aab585ea1e3b300b3b1f1d4910404f28882aed4cb42c7b95deacf1bc5457c4e",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "oxygen",
+      "heart",
+      "calories",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/w16.face",
+    "packageSha256": "806ada8db2711657ac60fae2d8391f00c00f48ba0ab1d9a183ac0b5fa10bb648",
+    "deviceId": "9317034256"
+  },
+  {
+    "id": "w17",
+    "name": "Glacier Grid",
+    "collection": "white",
+    "preview": "white/w17.png",
+    "previewSha256": "ad12ae19d3c3ce60c90eaf4a1f780f59240a5ac2f69a4a1c051f125f1e1d3941",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "oxygen",
+      "steps",
+      "heart",
+      "calories",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/w17.face",
+    "packageSha256": "0b38e9b2396170c4b9116d2d1c8e74ecc4bfa0d6079bd0e6ba0bc4a7711310ab",
+    "deviceId": "9317034257"
+  },
+  {
+    "id": "w18",
+    "name": "Apricot Pair",
+    "collection": "white",
+    "preview": "white/w18.png",
+    "previewSha256": "d744a769a803b31446bf8d95567349fcab6c4cdf4b845a20ba8dda7b00ae52a2",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "heart",
+      "calories",
+      "steps",
+      "oxygen",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/w18.face",
+    "packageSha256": "0c82a80b42ccbe71b85fb64e3d92c7de1f530399f432ba394f0031ae6424b48f",
+    "deviceId": "9317034258"
+  },
+  {
+    "id": "w19",
+    "name": "Orchid Log",
+    "collection": "white",
+    "preview": "white/w19.png",
+    "previewSha256": "9fccb05cfc04fff9dd9f28d4d8b5191aec5f02029aa6a708bb2c5ea4ec8bbcfb",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "heart",
+      "steps",
+      "calories",
+      "oxygen",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/w19.face",
+    "packageSha256": "5949959afb430465865c03f5450515ffb7b99fa3e8b4248b8f6e415fe83d01e2",
+    "deviceId": "9317034259"
+  },
+  {
+    "id": "w20",
+    "name": "Aqua Prism",
+    "collection": "white",
+    "preview": "white/w20.png",
+    "previewSha256": "958e33748e6a7992ec018e8c8e2e8b137efcb83a6fb85580fbe74f1578e0e327",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "calories",
+      "heart",
+      "oxygen",
+      "battery"
+    ],
+    "status": "installable",
+    "package": "packages/w20.face",
+    "packageSha256": "149e5b0f0d35569f0949be20bc4acccbae3ef6c2e8eda48090aa4882cfd6f7d5",
+    "deviceId": "9317034260"
   }
 ]

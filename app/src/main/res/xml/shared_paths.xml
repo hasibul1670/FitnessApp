@@ -9,4 +9,5 @@
     <cache-path name="audio" path="audio/" />
     <cache-path name="images" path="images/" />
     <cache-path name="pdf" path="pdf/" />
+    <cache-path name="studio_faces" path="studio-faces/" />
 </paths>

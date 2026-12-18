@@ -16,8 +16,13 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.services;
 
+import android.os.Handler;
+import android.os.Looper;
+import android.content.Intent;
+import android.util.Log;
 import android.widget.Toast;
 
+import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -52,6 +57,9 @@ public class XiaomiWatchfaceService extends AbstractXiaomiService implements Xia
     public static final int CMD_WATCHFACE_SET = 1;
     public static final int CMD_WATCHFACE_DELETE = 2;
     public static final int CMD_WATCHFACE_INSTALL = 4;
+    public static final String ACTION_INSTALL_RESULT = "nodomain.freeyourgadget.gadgetbridge.band11.FACE_INSTALL_RESULT";
+    public static final String EXTRA_INSTALL_RESULT = "result";
+    public static final int INSTALL_QUANTITY_LIMIT = 7;
 
     private final Set<UUID> allWatchfaces = new HashSet<>();
     private final Set<UUID> userWatchfaces = new HashSet<>();
@@ -62,6 +70,15 @@ public class XiaomiWatchfaceService extends AbstractXiaomiService implements Xia
 
     // Not null if we're installing a firmware
     private XiaomiFWHelper fwHelper = null;
+    private final Handler installHandler = new Handler(Looper.getMainLooper());
+    private final Runnable installTimeout = () -> {
+        if (fwHelper != null) {
+            fwHelper = null;
+            unsetDeviceBusy();
+            reportBand11Install(-1);
+            onUploadProgress(R.string.uploadwatchfaceoperation_failed, 100, false);
+        }
+    };
 
     public XiaomiWatchfaceService(final XiaomiSupport support) {
         super(support);
@@ -69,6 +86,7 @@ public class XiaomiWatchfaceService extends AbstractXiaomiService implements Xia
 
     @Override
     public void initialize() {
+        installHandler.removeCallbacks(installTimeout);
         allWatchfaces.clear();
         userWatchfaces.clear();
         facesCache.clear();
@@ -103,14 +121,19 @@ public class XiaomiWatchfaceService extends AbstractXiaomiService implements Xia
                     LOG.warn("Unexpected watchface installation response");
                     return;
                 }
+                installHandler.removeCallbacks(installTimeout);
                 final int installStatus = cmd.getWatchface().getInstallStatus();
                 if (installStatus != 0) {
                     LOG.warn("Invalid watchface install status {} for {}", installStatus, fwHelper.getId());
+                    fwHelper = null;
+                    if (isBand11()) unsetDeviceBusy();
+                    reportBand11Install(installStatus);
+                    onUploadProgress(R.string.uploadwatchfaceoperation_failed, 100, false);
                     return;
                 }
 
                 LOG.debug("Watchface install status 0, uploading");
-                setDeviceBusy();
+                if (!isBand11()) setDeviceBusy();
                 getSupport().getDataUploadService().setCallback(this);
                 getSupport().getDataUploadService().requestUpload(XiaomiDataUploadService.TYPE_WATCHFACE, fwHelper.getBytes());
                 return;
@@ -252,14 +275,23 @@ public class XiaomiWatchfaceService extends AbstractXiaomiService implements Xia
     }
 
     public void installWatchface(final XiaomiFWHelper fwHelper) {
-        if (isBand11()) {
+        if (isBand11() && !MiBand11CnWatchfaces.canInstall(getSupport().getDevice(), fwHelper)) {
             GB.toast(getSupport().getContext().getString(R.string.watch_faces_install_blocked), Toast.LENGTH_LONG, GB.WARN);
+            return;
+        }
+        if (isBand11() && (this.fwHelper != null || getSupport().getDevice().isBusy())) {
+            GB.toast(getSupport().getContext().getString(R.string.watch_faces_band_busy), Toast.LENGTH_SHORT, GB.WARN);
             return;
         }
         assert fwHelper.isValid();
         assert fwHelper.isWatchface();
 
         this.fwHelper = fwHelper;
+        if (isBand11()) {
+            setDeviceBusy();
+            onUploadProgress(R.string.uploadwatchfaceoperation_in_progress, 0, true);
+            installHandler.postDelayed(installTimeout, 15_000L);
+        }
 
         getSupport().sendCommand(
                 "install watchface " + fwHelper.getId(),
@@ -310,13 +342,23 @@ public class XiaomiWatchfaceService extends AbstractXiaomiService implements Xia
                 unsetDeviceBusy();
 
                 if (success) {
-                    setWatchface(fwHelper.getId());
+                    if (!isBand11()) {
+                        setWatchface(fwHelper.getId());
+                    }
                     requestWatchfaceList();
                 }
 
+                reportBand11Install(success ? 0 : -1);
                 fwHelper = null;
             });
         }
+    }
+
+    private void reportBand11Install(final int result) {
+        if (!isBand11()) return;
+        Log.i("ZenPulseWatchFaces", "Band 11 install result " + result);
+        final Intent intent = new Intent(ACTION_INSTALL_RESULT).putExtra(EXTRA_INSTALL_RESULT, result);
+        LocalBroadcastManager.getInstance(getSupport().getContext()).sendBroadcast(intent);
     }
 
     @Override

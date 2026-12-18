@@ -144,7 +144,7 @@ public class DailyTotals implements Serializable {
     /** Firmware can provide a daily total while omitting every per-minute step count. */
     public static long withBand11StepSummary(final DBHandler db, final Calendar day,
                                             final GBDevice device, final long sampleTotal) {
-        if (device.getType() != DeviceType.MIBAND11 || sampleTotal > 0) {
+        if (device.getType() != DeviceType.MIBAND11) {
             return sampleTotal;
         }
         final Calendar start = (Calendar) day.clone();
@@ -162,7 +162,7 @@ public class DailyTotals implements Serializable {
                 summarySteps = Math.max(summarySteps, sample.getSteps());
             }
         }
-        return summarySteps;
+        return Math.max(sampleTotal, summarySteps);
     }
 
     private static long[] getTotalsSleepForDay(final DBHandler db, final Calendar day, final GBDevice device) {

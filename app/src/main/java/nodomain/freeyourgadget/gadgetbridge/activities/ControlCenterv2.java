@@ -26,7 +26,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -50,6 +49,7 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.Lifecycle;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
@@ -154,7 +154,11 @@ public class ControlCenterv2 extends AppCompatActivity
                     setLanguage(GBApplication.getLanguage(), true);
                     break;
                 case GBApplication.ACTION_THEME_CHANGE:
-                    isThemeInvalid = true;
+                    if (getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) {
+                        recreate();
+                    } else {
+                        isThemeInvalid = true;
+                    }
                     break;
                 case GBApplication.ACTION_QUIT:
                     finish();
@@ -617,11 +621,6 @@ public class ControlCenterv2 extends AppCompatActivity
         } else if (itemId == R.id.action_quit) {
             GBApplication.quit();
             return false;
-        } else if (itemId == R.id.donation_link) {
-            final Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://liberapay.com/Gadgetbridge")); //TODO: centralize if ever used somewhere else
-            i.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(i);
-            return false;
         } else if (itemId == R.id.external_changelog) {
             final GBChangeLog cl = GBChangeLog.createChangeLog(this);
             try {
@@ -634,10 +633,6 @@ public class ControlCenterv2 extends AppCompatActivity
             } catch (Exception ex) {
                 GB.toast(getBaseContext(), getString(R.string.error_showing_changelog), Toast.LENGTH_LONG, GB.ERROR, ex);
             }
-            return false;
-        } else if (itemId == R.id.about) {
-            final Intent aboutIntent = new Intent(this, AboutActivity.class);
-            startActivity(aboutIntent);
             return false;
         }
 
