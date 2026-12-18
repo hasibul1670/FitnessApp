@@ -1,0 +1,543 @@
+[
+  {
+    "id": "d01",
+    "name": "Pure Black",
+    "collection": "dark",
+    "preview": "dark/d01.png",
+    "previewSha256": "893173029ef757cade4bd7647e1d3a40bcde29b5883c7718ea394200285e83df",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "calories",
+      "heart",
+      "oxygen",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "d02",
+    "name": "Mono Fitness",
+    "collection": "dark",
+    "preview": "dark/d02.png",
+    "previewSha256": "f42679698236e68732c7e6f45bd4a4f0a385dc173dd7464438dc8682fb93e00f",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "heart",
+      "calories",
+      "oxygen",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "d03",
+    "name": "Emerald Pulse",
+    "collection": "dark",
+    "preview": "dark/d03.png",
+    "previewSha256": "f779ab735d48f10901a50af4b59800b7c1bd4d2d736e6cbdd9627fd9c1891b45",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "heart",
+      "steps",
+      "oxygen",
+      "calories",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "d04",
+    "name": "Crimson Heart",
+    "collection": "dark",
+    "preview": "dark/d04.png",
+    "previewSha256": "ab6bacee5cc7861655f7ea10b13f333acaec6f6791e0f348ddef3cc79b3d2e02",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "heart",
+      "calories",
+      "steps",
+      "oxygen",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "d05",
+    "name": "Ice Blue",
+    "collection": "dark",
+    "preview": "dark/d05.png",
+    "previewSha256": "c92bac8c9dd07428f36ee4a6c32018c533d59161b395e7c9c23c5318d8329201",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "oxygen",
+      "heart",
+      "steps",
+      "calories",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "d06",
+    "name": "Midnight Stack",
+    "collection": "dark",
+    "preview": "dark/d06.png",
+    "previewSha256": "1aa96df4852a93215d1252e7ddb1773f01eb0601f4cabe2452ff1fdaea45fdf5",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "battery",
+      "steps",
+      "calories",
+      "heart",
+      "oxygen"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "d07",
+    "name": "Stealth Pro",
+    "collection": "dark",
+    "preview": "dark/d07.png",
+    "previewSha256": "d935269dad02d2c556d503696e88ecc77bc1b0fb470f9fd1b40b0a4dc26fad23",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "calories",
+      "heart",
+      "oxygen",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "d08",
+    "name": "Neon Lime",
+    "collection": "dark",
+    "preview": "dark/d08.png",
+    "previewSha256": "33d113f94f852d3f1a7fb1e01a819fda691ae44991f3ea43b7606db27ac8ede5",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "calories",
+      "heart",
+      "oxygen",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "d09",
+    "name": "Dark Grid",
+    "collection": "dark",
+    "preview": "dark/d09.png",
+    "previewSha256": "3c13a6bb107e3813c1093f9d37cc006f862ded4aeb4463751f5cba8ee824fe71",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "oxygen",
+      "heart",
+      "steps",
+      "calories",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "d10",
+    "name": "Essential Black",
+    "collection": "dark",
+    "preview": "dark/d10.png",
+    "previewSha256": "06b9180eda20c88105a86b1b4865283cc361455b348edcdac11aeee2496b8cae",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "heart",
+      "oxygen",
+      "calories",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "w01",
+    "name": "Pure White",
+    "collection": "white",
+    "preview": "white/w01.png",
+    "previewSha256": "0608fbf9fa36576c687e4a8ac209da110f38f38df481e2c9c6f6a637373d94c4",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "calories",
+      "heart",
+      "oxygen",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "w02",
+    "name": "Swiss Minimal",
+    "collection": "white",
+    "preview": "white/w02.png",
+    "previewSha256": "b6f293446ae6ac5d86114e919f9b729b2e2e22c0211ca7b8ee75e9a3ba4c86cd",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "heart",
+      "oxygen",
+      "calories",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "w03",
+    "name": "Arctic Fitness",
+    "collection": "white",
+    "preview": "white/w03.png",
+    "previewSha256": "feb4112a2005a3adc885cd65181f279395a6805ae3ca7df1ef9a44a1e585fee9",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "oxygen",
+      "heart",
+      "steps",
+      "calories",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "w04",
+    "name": "Paper Pro",
+    "collection": "white",
+    "preview": "white/w04.png",
+    "previewSha256": "2a3be050ad3a1d65f072ff1693bbf97e070c96fea8a9c33ad778553ab0412c18",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "calories",
+      "heart",
+      "oxygen",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "w05",
+    "name": "White Pulse",
+    "collection": "white",
+    "preview": "white/w05.png",
+    "previewSha256": "8243ac067a8c8ddd4a857a1128df59b6d9a4c9de2ce7fdc9b91e3ff42404a347",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "heart",
+      "oxygen",
+      "steps",
+      "calories",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "w06",
+    "name": "Mint Health",
+    "collection": "white",
+    "preview": "white/w06.png",
+    "previewSha256": "f272671115c0d842e773c38ac159c3af7cea2a7621f77f4bad0e8787cce009f4",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "calories",
+      "oxygen",
+      "heart",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "w07",
+    "name": "White Stack",
+    "collection": "white",
+    "preview": "white/w07.png",
+    "previewSha256": "952b3aaca94922560d93cb8231bd5c46ac2b058db27947275073a89ac77607db",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "oxygen",
+      "heart",
+      "steps",
+      "calories",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "w08",
+    "name": "Modern Mono",
+    "collection": "white",
+    "preview": "white/w08.png",
+    "previewSha256": "add78057d4e016c9ccd6921d63de53bc7b87b382f2fb83ed98459224162758d3",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "heart",
+      "oxygen",
+      "calories",
+      "steps",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "w09",
+    "name": "Clean Grid",
+    "collection": "white",
+    "preview": "white/w09.png",
+    "previewSha256": "ad8ddb42fcdfd60ee43f084a2212aa7610abc850ee5680e68baeb9d6ab3bcea9",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "calories",
+      "heart",
+      "oxygen",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "w10",
+    "name": "Essential White",
+    "collection": "white",
+    "preview": "white/w10.png",
+    "previewSha256": "12ea75eead3531451230f9d24a83345797a6a179ead42ad545b2df70574304f5",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "calories",
+      "heart",
+      "oxygen",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "f01",
+    "name": "Activity Rings",
+    "collection": "fitness",
+    "preview": "fitness/f01.png",
+    "previewSha256": "91a69a428cb75ae7e7a745d0acf3de57baf956f3381ef883019b35f51fbcd790",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "calories",
+      "heart",
+      "oxygen",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "f02",
+    "name": "Athlete Pro",
+    "collection": "fitness",
+    "preview": "fitness/f02.png",
+    "previewSha256": "898b80afa0fd160c528d6e49f1f50658067dca363cceb5d138fc458651b0649a",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "heart",
+      "oxygen",
+      "steps",
+      "calories",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "f03",
+    "name": "Cardio Focus",
+    "collection": "fitness",
+    "preview": "fitness/f03.png",
+    "previewSha256": "aa105e7ab38b5aaa8a30d256db13202645072c19b8769007e609b67a96637945",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "heart",
+      "steps",
+      "calories",
+      "oxygen",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "f04",
+    "name": "Oxygen Focus",
+    "collection": "fitness",
+    "preview": "fitness/f04.png",
+    "previewSha256": "4881492184c9bdb320611f10cb8fbb84a57d30e894a5387dc3be9f1624b10325",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "oxygen",
+      "heart",
+      "calories",
+      "steps",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "f05",
+    "name": "Daily Goals",
+    "collection": "fitness",
+    "preview": "fitness/f05.png",
+    "previewSha256": "e06b9edd88f819d41f2372593b60c506c9d9b09ab1beb90114ec284c3d75976c",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "calories",
+      "heart",
+      "oxygen",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "f06",
+    "name": "Performance Grid",
+    "collection": "fitness",
+    "preview": "fitness/f06.png",
+    "previewSha256": "b60e0d2b52ba00e2bc847cd8106266c3cfdb0d2a3fd47cb96469e6849b807280",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "calories",
+      "heart",
+      "oxygen",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "f07",
+    "name": "Runner Edition",
+    "collection": "fitness",
+    "preview": "fitness/f07.png",
+    "previewSha256": "5f34085cc5148f63efbd6d79968840a84a03c5c61f625c7a9614dd33d78a0c9f",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "distance",
+      "calories",
+      "heart",
+      "oxygen",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "f08",
+    "name": "Energy Pro",
+    "collection": "fitness",
+    "preview": "fitness/f08.png",
+    "previewSha256": "123250538904a4e70b0c467447da6e08baca7ca93266aef0cbc5ff90fad33ef1",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "calories",
+      "steps",
+      "heart",
+      "oxygen",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "f09",
+    "name": "Vital Signs",
+    "collection": "fitness",
+    "preview": "fitness/f09.png",
+    "previewSha256": "12c7099e1b81569868fe487cf5817f2a47210513b8f08d69f590fd919788c0c4",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "heart",
+      "oxygen",
+      "steps",
+      "calories",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  },
+  {
+    "id": "f10",
+    "name": "Ultimate Fitness",
+    "collection": "fitness",
+    "preview": "fitness/f10.png",
+    "previewSha256": "b6526e69f2fe8821f89b81e90279db640092eb8d9160175324e933a7e051b177",
+    "target": "xiaomi-smart-band-11-cn",
+    "metrics": [
+      "time",
+      "steps",
+      "calories",
+      "heart",
+      "oxygen",
+      "battery"
+    ],
+    "status": "preview-only",
+    "package": null
+  }
+]

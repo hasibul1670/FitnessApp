@@ -13,14 +13,14 @@ SCALE = 2
 COLLECTIONS = {"D": "dark", "W": "white", "F": "fitness"}
 LABELS = dict(steps="STEPS", calories="KCAL", heart="HEART RATE",
               oxygen="SpO₂", battery="BATTERY", distance="DISTANCE")
-FONT = "DejaVuSans"  # Pillow finds the installed font on Linux.
-FONT_DIR = ROOT / "watchface-studio/fonts"
+from functools import lru_cache
 
 
+@lru_cache(maxsize=300)
 def font(size, bold=False):
-    filename = FONT + ("-Bold.ttf" if bold else ".ttf")
-    local = FONT_DIR / filename
-    return ImageFont.truetype(str(local) if local.exists() else filename, size)
+    loaded = ImageFont.truetype(str(STUDIO / "fonts/RobotoMono.ttf"), size)
+    loaded.set_variation_by_axes([700 if bold else 500])
+    return loaded
 
 
 def render(background, foreground, accent, layout, metrics, time="10:08", values=None):
