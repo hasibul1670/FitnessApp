@@ -35,7 +35,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Queue;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import nodomain.freeyourgadget.gadgetbridge.GBApplication;
 import nodomain.freeyourgadget.gadgetbridge.R;
@@ -63,8 +62,9 @@ public class XiaomiActivityFileFetcher {
     private boolean isFetching = false;
     private int filesProcessed;
     private int filesFailed;
-    private volatile boolean awaitingPastResponse = false;
-    private final AtomicBoolean queueHeld = new AtomicBoolean(false);
+    private long timeoutGeneration;
+    private boolean awaitingPastResponse;
+    private boolean queueHeld;
 
     private final Handler timeoutHandler = new Handler(Looper.getMainLooper());
 
@@ -72,28 +72,35 @@ public class XiaomiActivityFileFetcher {
         this.mHealthService = healthService;
     }
 
-    public void dispose() {
+    public synchronized void dispose() {
         clearTimeout();
         if (isFetching) recordBand11Transfer("Interrupted");
+        isFetching = false;
         awaitingPastResponse = false;
-        queueHeld.set(false);
+        queueHeld = false;
+        mFetchQueue.clear();
+        mBuffer.reset();
     }
 
     private void clearTimeout() {
-        this.timeoutHandler.removeCallbacksAndMessages(null);
+        timeoutGeneration++;
+        timeoutHandler.removeCallbacksAndMessages(null);
     }
 
     private void setTimeout() {
-        // #4305 - Set the timeout in case the watch does not send the file
-        this.timeoutHandler.postDelayed(() -> {
-            LOG.warn("Timed out waiting for activity file with {} bytes in the buffer", mBuffer.size());
-            filesFailed++;
-            awaitingPastResponse = false;
-            triggerNextFetch();
+        final long scheduledGeneration = timeoutGeneration;
+        timeoutHandler.postDelayed(() -> {
+            synchronized (this) {
+                if (scheduledGeneration != timeoutGeneration) return;
+                LOG.warn("Timed out waiting for activity file with {} bytes in the buffer", mBuffer.size());
+                filesFailed++;
+                awaitingPastResponse = false;
+                triggerNextFetch();
+            }
         }, 5000L);
     }
 
-    public void addChunk(final byte[] chunk) {
+    public synchronized void addChunk(final byte[] chunk) {
         clearTimeout();
 
         if (chunk == null || chunk.length < 4) {
@@ -193,15 +200,15 @@ public class XiaomiActivityFileFetcher {
         triggerNextFetch();
     }
 
-    public void setAwaitingPastResponse(final boolean awaiting) {
+    public synchronized void setAwaitingPastResponse(final boolean awaiting) {
         this.awaitingPastResponse = awaiting;
     }
 
-    public void signalComplete() {
+    public synchronized void signalComplete() {
         LOG.debug("Nothing more to fetch");
         final boolean wasFetching = isFetching;
         isFetching = false;
-        queueHeld.set(false);
+        queueHeld = false;
         if (wasFetching) {
             recordBand11Transfer(filesFailed > 0 ? "Completed with file errors" : "Completed");
             mHealthService.getSupport().getDevice().unsetBusyTask();
@@ -211,13 +218,14 @@ public class XiaomiActivityFileFetcher {
         }
     }
 
-    public void resumeFetching() {
-        if (queueHeld.compareAndSet(true, false)) {
+    public synchronized void resumeFetching() {
+        if (queueHeld) {
+            queueHeld = false;
             triggerNextFetch();
         }
     }
 
-    public void fetch(final List<XiaomiActivityFileId> fileIds) {
+    public synchronized void fetch(final List<XiaomiActivityFileId> fileIds) {
         // #4305 - ensure unique files
         for (final XiaomiActivityFileId fileId : fileIds) {
             if (!mFetchQueue.contains(fileId)) {
@@ -262,7 +270,7 @@ public class XiaomiActivityFileFetcher {
         if (fileId == null) {
             if (awaitingPastResponse) {
                 LOG.debug("Queue empty but awaiting past fetch response, holding signal");
-                queueHeld.set(true);
+                queueHeld = true;
                 return;
             }
             signalComplete();
