@@ -12,8 +12,8 @@
     <color name="last_activity_cycling" type="color">#38BDF8</color>
     <color name="last_activity_cardio" type="color">#E879F9</color>
 
-    <color name="primarytext_light" type="color">#000000</color>
-    <color name="primarytext_dark" type="color">#ffffff</color>
+    <color name="primarytext_light" type="color">@color/zenpulse_on_light</color>
+    <color name="primarytext_dark" type="color">@color/zenpulse_on_dark</color>
 
     <color name="secondarytext" type="color">#ff808080</color>
     <color name="tertiarytext_light" type="color">#ffd0d0d0</color>
@@ -32,30 +32,30 @@
 
     <color name="surface_contrasting_light" type="color">#F4F4F4</color>
     <color name="toolbar_divider_contrasting_light" type="color">#E8E8E8</color>
-    <color name="stat_tile_bg_contrasting_dark" type="color">#1A1A1A</color>
+    <color name="stat_tile_bg_contrasting_dark" type="color">@color/zenpulse_raised_dark</color>
 
     <!-- Static Light theme screen background -->
-    <color name="window_background_light" type="color">#FFFFFF</color>
+    <color name="window_background_light" type="color">@color/zenpulse_light</color>
     <color name="splash_icon_hand" type="color">#000000</color>
-    <color name="surface_container_lowest_light" type="color">#FFFFFF</color>
-    <color name="surface_container_low_light" type="color">#F5F5F5</color>
-    <color name="surface_container_light" type="color">#F0F0F0</color>
-    <color name="surface_container_high_light" type="color">#E8E8E8</color>
-    <color name="surface_container_highest_light" type="color">#E2E2E2</color>
-    <color name="on_surface_variant_light" type="color">#5A5A5A</color>
-    <color name="outline_light" type="color">#767676</color>
-    <color name="outline_variant_light" type="color">#D6D6D6</color>
+    <color name="surface_container_lowest_light" type="color">@color/zenpulse_light_surface</color>
+    <color name="surface_container_low_light" type="color">#FFFFFF</color>
+    <color name="surface_container_light" type="color">#EDF5F4</color>
+    <color name="surface_container_high_light" type="color">#E2EEED</color>
+    <color name="surface_container_highest_light" type="color">#D8E9E7</color>
+    <color name="on_surface_variant_light" type="color">@color/zenpulse_muted_light</color>
+    <color name="outline_light" type="color">#657B7F</color>
+    <color name="outline_variant_light" type="color">#CFDFDE</color>
 
     <!-- Static Dark theme screen background (the "black background" option overrides it with black) -->
-    <color name="window_background_dark" type="color">#121212</color>
-    <color name="surface_container_lowest_dark" type="color">#0D0D0D</color>
-    <color name="surface_container_low_dark" type="color">#171717</color>
-    <color name="surface_container_dark" type="color">#1C1C1C</color>
-    <color name="surface_container_high_dark" type="color">#262626</color>
-    <color name="surface_container_highest_dark" type="color">#303030</color>
-    <color name="on_surface_variant_dark" type="color">#BDBDBD</color>
-    <color name="outline_dark" type="color">#8A8A8A</color>
-    <color name="outline_variant_dark" type="color">#303030</color>
+    <color name="window_background_dark" type="color">@color/zenpulse_midnight</color>
+    <color name="surface_container_lowest_dark" type="color">#050A0F</color>
+    <color name="surface_container_low_dark" type="color">@color/zenpulse_dark_surface</color>
+    <color name="surface_container_dark" type="color">#14212A</color>
+    <color name="surface_container_high_dark" type="color">@color/zenpulse_raised_dark</color>
+    <color name="surface_container_highest_dark" type="color">#223640</color>
+    <color name="on_surface_variant_dark" type="color">@color/zenpulse_muted_dark</color>
+    <color name="outline_dark" type="color">#789095</color>
+    <color name="outline_variant_dark" type="color">#2D414C</color>
 
     <color name="chart_heartrate" type="color">#ffab40</color>
     <color name="chart_heartrate_alternative" type="color">#EF4444</color>
@@ -160,7 +160,7 @@
     <color name="chart_cadence_circle" type="color">#FF7043</color>
     <color name="chart_line_speed" type="color">#80D8FF</color>
     <color name="chart_line_elevation" type="color">#66BB6A</color>
-    <color name="chart_line_heart_rate" type="color">#EF4444</color>
+    <color name="chart_line_heart_rate" type="color">@color/zenpulse_heart_light</color>
     <color name="chart_line_power" type="color">#6A0DAD</color>
     <color name="chart_line_swolf" type="color">#F9DB22</color>
     <color name="chart_line_stroke_rate" type="color">#6495ED</color>

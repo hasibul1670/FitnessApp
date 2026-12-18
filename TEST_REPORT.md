@@ -9,7 +9,7 @@ The Windows build used JDK 21, Gradle 9.8.2, Android Gradle Plugin 9.4.1 and And
 | MyBand-Personal-v1.0.0.apk | `com.personal.myband` | 23,944,835 bytes | v1, v2, v3 |
 | MyBand-Personal-Debug.apk | `com.personal.myband.debug` | 57,886,638 bytes | v1, v2 |
 
-Both APKs passed signature verification and 16 KiB native-library alignment checks. The APKs contain ARM64 and x86_64 native libraries and declare Nearby devices permissions. The packaged manifests omit the Internet permission. Full file digests are in [SHA256SUMS.txt](result/SHA256SUMS.txt). Release-vital lint reported zero errors and warnings with the upstream baseline enabled.
+Both APKs passed signature verification and 16 KiB native-library alignment checks. The APKs contain ARM64 and x86_64 native libraries and declare Nearby devices permissions. The packaged manifests omit the Internet permission. Full file digests are in [SHA256SUMS.txt](result/SHA256SUMS-v1.0.0.txt). Release-vital lint reported zero errors and warnings with the upstream baseline enabled.
 
 ## Android 17 emulator
 

@@ -80,6 +80,18 @@ import nodomain.freeyourgadget.gadgetbridge.widgets.PlacedWidget
 import nodomain.freeyourgadget.gadgetbridge.widgets.WidgetGrid
 import java.time.ZoneId
 import java.util.Date
+import android.widget.LinearLayout
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import nodomain.freeyourgadget.gadgetbridge.activities.dashboard.GoalRingsView
+import nodomain.freeyourgadget.gadgetbridge.model.ActivityUser
+import nodomain.freeyourgadget.gadgetbridge.model.DailyTotals
+import nodomain.freeyourgadget.gadgetbridge.widgets.WidgetDataScope
+import java.text.NumberFormat
+import java.time.LocalDate
+import java.util.GregorianCalendar
 
 /**
  * Hosts the widget grid: date header, calendar/settings menu, and the grid the [DashboardGridBinder] renders the
@@ -100,6 +112,8 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
     private var receiverRegistered = false
     private var snackbar: Snackbar? = null
     private var lastItems: List<PlacedWidget> = emptyList()
+    private var activityRequest: Pair<LocalDate, String?>? = null
+    private var activityJob: Job? = null
 
     private val pickWidget = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
@@ -131,8 +145,14 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
-                GBApplication.ACTION_NEW_DATA -> intent.getDevice()?.let(viewModel::onNewData)
-                GBDevice.ACTION_DEVICE_CHANGED, DeviceManager.ACTION_DEVICES_CHANGED -> renderBand()
+                GBApplication.ACTION_NEW_DATA -> {
+                    intent.getDevice()?.let(viewModel::onNewData)
+                    renderDailyActivity(viewModel.uiState.value.date, force = true)
+                }
+                GBDevice.ACTION_DEVICE_CHANGED, DeviceManager.ACTION_DEVICES_CHANGED -> {
+                    renderBand()
+                    renderDailyActivity(viewModel.uiState.value.date)
+                }
             }
         }
     }
@@ -141,6 +161,24 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
         val binding = FragmentDashboardBinding.inflate(inflater, container, false)
         _binding = binding
         lastItems = emptyList()
+        activityRequest = null
+        val name = getString(R.string.zenpulse_name)
+        binding.zenpulseWordmark.text = SpannableString(name).apply {
+            setSpan(ForegroundColorSpan(MaterialColors.getColor(binding.zenpulseWordmark, R.attr.tab_pill)),
+                3, name.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        binding.dailyActivityRetry.setOnClickListener { renderDailyActivity(viewModel.uiState.value.date, force = true) }
+        val configuration = resources.configuration
+        if (configuration.screenWidthDp >= 390 && configuration.fontScale < 1.2f) {
+            binding.bandControls.orientation = LinearLayout.HORIZONTAL
+        }
+        if (configuration.screenWidthDp < 350 || configuration.fontScale >= 1.3f) {
+            binding.activityOverview.orientation = LinearLayout.VERTICAL
+            binding.activityOverview.gravity = android.view.Gravity.CENTER_HORIZONTAL
+            binding.activitySummary.layoutParams = LinearLayout.LayoutParams(-1, -2).apply {
+                topMargin = (10 * resources.displayMetrics.density).toInt()
+            }
+        }
 
         editModeController = DashboardEditModeController(
             requireActivity() as AppCompatActivity,
@@ -207,6 +245,7 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
     override fun onResume() {
         super.onResume()
         renderBand()
+        renderDailyActivity(viewModel.uiState.value.date, force = true)
         if (viewModel.consumeStartEditingRequest()) {
             startEditing()
         } else {
@@ -287,6 +326,8 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
         binder.submitStates(state.items.associate { it.instanceId to it.state })
 
         binding.bandCard.visibility = if (state.editState == null) View.VISIBLE else View.GONE
+        binding.activityCard.visibility = binding.bandCard.visibility
+        renderDailyActivity(state.date)
         renderDate(state, binding)
         noticesController?.submit(state.notices)
         binding.dashboardDiscard.isEnabled = state.editState?.canDiscard == true
@@ -297,9 +338,78 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
         }
     }
 
+    private fun renderDailyActivity(date: LocalDate, force: Boolean = false) {
+        val binding = _binding ?: return
+        val band = PersonalSectionsFragment.savedBand()
+        val request = date to band?.address
+        val sameRequest = request == activityRequest
+        if (!force && sameRequest) return
+        activityRequest = request
+        activityJob?.cancel()
+        if (band == null) {
+            displayDailyActivity(binding, status = R.string.zenpulse_activity_pair)
+            return
+        }
+        if (!sameRequest) displayDailyActivity(binding, status = R.string.zenpulse_activity_loading)
+        activityJob = viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val scope = WidgetDataScope(DashboardQuery.forDay(date), listOf(band))
+                val coordinator = band.deviceCoordinator
+                val samples = scope.allSamples(band)
+                val steps = if (coordinator.supportsStepCounter(band)) {
+                    val sampleSteps = samples.sumOf { it.steps.coerceAtLeast(0).toLong() }
+                    val day = GregorianCalendar.getInstance().apply { timeInMillis = scope.dayStart * 1000 }
+                    val recordedSteps = if (sampleSteps > 0) sampleSteps else scope.db { db ->
+                        DailyTotals.withBand11StepSummary(db, day, band, sampleSteps)
+                    }
+                    // The Band 11 stores omitted per-minute step counts as zero.
+                    recordedSteps.takeIf { it > 0 }
+                } else null
+                val calories = if (coordinator.supportsActiveCalories(band) && samples.any { it.activeCalories >= 0 }) {
+                    samples.sumOf { it.activeCalories.coerceAtLeast(0).toLong() } / 1000
+                } else null
+                displayDailyActivity(binding, steps, calories,
+                    if (steps == null && calories == null) R.string.zenpulse_activity_empty else null)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                org.slf4j.LoggerFactory.getLogger(javaClass).warn("Could not load daily activity", e)
+                displayDailyActivity(binding, status = R.string.zenpulse_activity_error)
+            }
+        }
+    }
+
+    private fun displayDailyActivity(binding: FragmentDashboardBinding, steps: Long? = null,
+                                     calories: Long? = null, status: Int? = null) {
+        val user = ActivityUser()
+        val stepFraction = steps?.let { count -> user.stepsGoal.takeIf { it > 0 }?.let { count.toFloat() / it } }
+        val calorieFraction = calories?.let { count -> user.caloriesBurntGoal.takeIf { it > 0 }?.let { count.toFloat() / it } }
+        val numbers = NumberFormat.getIntegerInstance()
+        binding.dailyActivitySteps.text = steps?.let { numbers.format(it) } ?: getString(R.string.stats_empty_value)
+        binding.dailyActivityGoal.text = stepFraction?.let { getString(R.string.zenpulse_goal, NumberFormat.getPercentInstance().format(it)) }.orEmpty()
+        binding.dailyActivityGoal.visibility = if (stepFraction == null) View.GONE else View.VISIBLE
+        val energy = calories?.let { getString(R.string.zenpulse_energy, numbers.format(it)) }
+        binding.dailyActivityCalories.text = energy ?: getString(R.string.stats_empty_value)
+        binding.dailyActivityCalories.contentDescription = if (energy != null && calorieFraction != null) {
+            getString(R.string.zenpulse_energy_accessibility, energy, NumberFormat.getPercentInstance().format(calorieFraction))
+        } else {
+            null
+        }
+        binding.dailyActivityCalories.visibility = if (calories == null && steps == null) View.GONE else View.VISIBLE
+        binding.dailyActivityCaloriesLabel.visibility = binding.dailyActivityCalories.visibility
+        binding.dailyActivityStatus.text = status?.let { getString(it) }.orEmpty()
+        binding.dailyActivityStatus.visibility = if (status == null) View.GONE else View.VISIBLE
+        binding.dailyActivityRetry.visibility = if (status == R.string.zenpulse_activity_error) View.VISIBLE else View.GONE
+        binding.dailyActivityRings.setRings(listOf(
+            GoalRingsView.Ring(MaterialColors.getColor(binding.dailyActivityRings, R.attr.tab_pill), stepFraction ?: -1f),
+            GoalRingsView.Ring(MaterialColors.getColor(binding.dailyActivityRings, R.attr.zenpulseCalories), calorieFraction ?: -1f),
+        ))
+    }
+
     private fun renderBand() {
         val binding = _binding ?: return
         val band = PersonalSectionsFragment.savedBand()
+        binding.bandStatus.setTextColor(MaterialColors.getColor(binding.bandStatus, com.google.android.material.R.attr.colorOnSurfaceVariant))
         if (band == null) {
             binding.bandStatus.setText(R.string.myband_home_empty)
             binding.bandLastSaved.visibility = View.GONE
@@ -313,6 +423,7 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
 
         val state = band.getStateString(requireContext())
         val battery = band.getBatteryLevel(0)
+        if (band.isInitialized) binding.bandStatus.setTextColor(MaterialColors.getColor(binding.bandStatus, R.attr.tab_pill))
         binding.bandStatus.text = if (battery in 0..100) {
             getString(R.string.myband_status_parts, state, getString(R.string.myband_battery, battery))
         } else state

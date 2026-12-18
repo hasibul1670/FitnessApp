@@ -2,7 +2,7 @@
 <resources>
     <item name="watch_face_grid" type="id" />
     <item name="band11_cn_watch_faces_menu" type="id" />
-    <string name="watch_faces_title">Watch faces</string>
+    <string name="watch_faces_title">ZenPulse Studio</string>
     <string name="watch_faces_target">Xiaomi Smart Band 11 CN</string>
     <string name="watch_faces_active">Active on band</string>
     <string name="watch_faces_manage">Installed faces</string>

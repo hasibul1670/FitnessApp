@@ -70,7 +70,6 @@ class PersonalSectionsFragment : Fragment() {
     }
 
     private fun showHealth(list: LinearLayout) {
-        list.heading(R.string.myband_health)
         val band = savedBand()
         if (band == null) {
             list.caption(R.string.myband_health_empty)
@@ -94,7 +93,6 @@ class PersonalSectionsFragment : Fragment() {
     }
 
     private fun showSettings(list: LinearLayout) {
-        list.heading(R.string.myband_settings)
         list.addView(MaterialSwitch(requireContext()).apply {
             setText(R.string.myband_background_sync)
             minHeight = dp(54)
@@ -204,15 +202,6 @@ class PersonalSectionsFragment : Fragment() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
-    }
-
-    private fun LinearLayout.heading(label: Int) {
-        addView(TextView(context).apply {
-            setText(label)
-            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_HeadlineMedium)
-            setPadding(0, dp(12), 0, dp(20))
-            if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
-        })
     }
 
     private fun LinearLayout.caption(label: Int) {

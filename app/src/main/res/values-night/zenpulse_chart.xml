@@ -1,0 +1,3 @@
+<resources>
+    <color name="chart_line_heart_rate">@color/zenpulse_heart</color>
+</resources>

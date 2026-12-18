@@ -8,11 +8,9 @@ import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.Gravity
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.Spinner
 import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.core.widget.doAfterTextChanged
@@ -21,6 +19,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.tabs.TabLayout
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import nodomain.freeyourgadget.gadgetbridge.GBApplication
@@ -163,22 +162,16 @@ class WatchFacesActivity : AbstractGBActivity() {
         searchLayout.addView(search, LinearLayout.LayoutParams(-1, -2))
         top.addView(searchLayout)
 
-        val filters = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        top.addView(filters)
         val categories = listOf(R.string.watch_faces_all, R.string.watch_faces_dark, R.string.watch_faces_white,
             R.string.watch_faces_fitness, R.string.watch_faces_favourites, R.string.watch_faces_recent)
-        val picker = Spinner(this).apply {
-            contentDescription = getString(R.string.watch_faces_filter)
-            minimumHeight = dp(48)
-            adapter = ArrayAdapter(this@WatchFacesActivity, android.R.layout.simple_spinner_dropdown_item,
-                categories.map { getString(it) })
-            setSelection(filterPosition)
+        val picker = TabLayout(this).apply {
+            tabMode = TabLayout.MODE_SCROLLABLE
+            tabGravity = TabLayout.GRAVITY_START
+            categories.forEachIndexed { index, label -> addTab(newTab().setText(label), index == filterPosition) }
         }
-        filters.addView(picker, LinearLayout.LayoutParams(0, dp(48), 1f))
-        val sort = button(if (alphabetical) R.string.watch_faces_sort_name else R.string.watch_faces_sort_collection) {
-            alphabetical = !alphabetical
-        }
-        filters.addView(sort)
+        top.addView(picker, LinearLayout.LayoutParams(-1, -2))
+        val sort = button(if (alphabetical) R.string.watch_faces_sort_name else R.string.watch_faces_sort_collection) {}
+        top.addView(sort, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END })
 
         val empty = text("").apply { setPadding(dp(20),dp(16),dp(20),dp(16)) }
         root.addView(empty)
@@ -225,13 +218,14 @@ class WatchFacesActivity : AbstractGBActivity() {
             searchTerm = it.toString()
             refresh()
         }
-        picker.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
-            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
-                filterPosition = position
+        picker.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                filterPosition = tab.position
                 refresh()
             }
-        }
+            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+            override fun onTabReselected(tab: TabLayout.Tab) = Unit
+        })
         refreshActiveFilter = ::refresh
         refresh()
         recycler.layoutManager?.onRestoreInstanceState(gridState)
@@ -304,7 +298,8 @@ class WatchFacesActivity : AbstractGBActivity() {
             setPadding(dp(20), dp(16), dp(20), dp(20))
         }
         scroll.addView(detail)
-        detail.addView(preview(face, full = true), LinearLayout.LayoutParams(-1, dp(395)))
+        detail.addView(preview(face, full = true), LinearLayout.LayoutParams(-1, dp(360)))
+        detail.addView(button(R.string.zenpulse_expand_preview) { showFullscreenPreview(face) })
         detail.addView(text(collectionName(face.collection)).apply { setPadding(0, dp(16), 0, dp(5)) })
         detail.addView(text(getString(R.string.watch_faces_target)))
         detail.addView(text(getString(R.string.watch_faces_preview_explanation)).apply { setPadding(0, dp(10), 0, dp(8)) })
@@ -332,6 +327,27 @@ class WatchFacesActivity : AbstractGBActivity() {
 
     private fun favouriteLabel(face: Face): Int =
         if (face.id in favourites) R.string.watch_faces_unfavourite else R.string.watch_faces_favourite
+
+    private fun showFullscreenPreview(face: Face) {
+        val dialog = android.app.Dialog(this, android.R.style.Theme_Material_NoActionBar_Fullscreen)
+        dialog.setTitle(face.name)
+        val stage = LinearLayout(dialog.context).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(android.graphics.Color.BLACK)
+            setPadding(dp(20), dp(18), dp(20), dp(18))
+        }
+        val artwork = preview(face, full = true).apply {
+            contentDescription = face.name
+            importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        }
+        stage.addView(artwork, LinearLayout.LayoutParams(-1, 0, 1f))
+        stage.addView(button(android.R.string.cancel) { dialog.dismiss() }.apply {
+            setTextColor(android.graphics.Color.WHITE)
+        })
+        dialog.setContentView(stage)
+        dialog.show()
+        dialog.window?.setLayout(-1, -1)
+    }
 
     private fun toggleFavourite(face: Face) {
         if (!favourites.add(face.id)) favourites.remove(face.id)

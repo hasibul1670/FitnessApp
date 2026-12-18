@@ -1,0 +1,50 @@
+<resources>
+    <color name="zenpulse_mint">#43E6BA</color>
+    <color name="zenpulse_mint_ink">#006B57</color>
+    <color name="zenpulse_midnight">#080E15</color>
+    <color name="zenpulse_black">#000000</color>
+    <color name="zenpulse_dark_surface">#111E27</color>
+    <color name="zenpulse_raised_dark">#192831</color>
+    <color name="zenpulse_on_dark">#F4F8F8</color>
+    <color name="zenpulse_muted_dark">#A6B9BF</color>
+    <color name="zenpulse_light">#F7FAFA</color>
+    <color name="zenpulse_light_surface">#FFFFFF</color>
+    <color name="zenpulse_on_light">#142129</color>
+    <color name="zenpulse_muted_light">#52666B</color>
+    <color name="zenpulse_heart">#FF647C</color>
+    <color name="zenpulse_oxygen">#63AFFF</color>
+    <color name="zenpulse_steps">#43E6BA</color>
+    <color name="zenpulse_calories">#FFAA55</color>
+    <color name="zenpulse_sleep">#A58BFA</color>
+    <color name="zenpulse_stress">#E9C46A</color>
+    <color name="zenpulse_heart_light">#B7224B</color>
+    <color name="zenpulse_oxygen_light">#175F9B</color>
+    <color name="zenpulse_calories_light">#8A4900</color>
+    <color name="zenpulse_sleep_light">#6746AA</color>
+    <color name="zenpulse_stress_light">#765500</color>
+    <attr name="zenpulseCalories" format="color" />
+    <style name="TextAppearance.ZenPulse.Display" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">@font/zenpulse_manrope_bold</item>
+        <item name="android:letterSpacing">-0.025</item>
+    </style>
+    <style name="TextAppearance.ZenPulse.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/zenpulse_manrope_bold</item>
+        <item name="android:letterSpacing">-0.015</item>
+    </style>
+    <style name="TextAppearance.ZenPulse.Metric" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/zenpulse_manrope_bold</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+    <style name="ThemeOverlay.App.Accent.Mint.Dark" parent="">
+        <item name="tab_pill">@color/zenpulse_mint</item>
+        <item name="tab_pill_on">@color/zenpulse_midnight</item>
+        <item name="subtab_pill">#193D36</item>
+        <item name="subtab_pill_on">#9DFBDD</item>
+    </style>
+    <style name="ThemeOverlay.App.Accent.Mint.Light" parent="">
+        <item name="tab_pill">@color/zenpulse_mint_ink</item>
+        <item name="tab_pill_on">#FFFFFF</item>
+        <item name="subtab_pill">#D1F6E8</item>
+        <item name="subtab_pill_on">#005441</item>
+    </style>
+</resources>

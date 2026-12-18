@@ -1,0 +1,23 @@
+<resources>
+    <string name="zenpulse_accent">Mint</string>
+    <string name="zenpulse_name">ZenPulse</string>
+    <string name="zenpulse_tagline">Find Your Rhythm.</string>
+    <string name="zenpulse_daily_activity">Daily activity</string>
+    <string name="zenpulse_goal">%1$s of step goal</string>
+    <string name="zenpulse_energy_accessibility">%1$s, %2$s of active calorie goal</string>
+    <string name="zenpulse_energy">%1$s kcal</string>
+    <string name="zenpulse_active_calories">Active calories</string>
+    <string name="zenpulse_activity_pair">Connect your band to see daily activity here.</string>
+    <string name="zenpulse_activity_empty">No activity recorded for this day.</string>
+    <string name="zenpulse_activity_loading">Loading activity…</string>
+    <string name="zenpulse_activity_error">Activity couldn’t load.</string>
+    <string name="zenpulse_retry">Retry</string>
+    <string name="zenpulse_welcome">Welcome to ZenPulse</string>
+    <string name="zenpulse_welcome_intro">Your offline companion for Xiaomi Smart Band 11 CN. Health readings and settings stay on your phone.</string>
+    <string name="zenpulse_connect_title">Connect your Smart Band</string>
+    <string name="zenpulse_connect_body">Allow Nearby devices when pairing. You’ll need the band’s Xiaomi authentication key to finish setup.</string>
+    <string name="zenpulse_keep_synced">Sync and notifications</string>
+    <string name="zenpulse_keep_synced_body">Choose automatic sync and notification permissions in Settings. Samsung background setup explains the battery settings for reliable sync.</string>
+    <string name="zenpulse_open_home">Explore ZenPulse</string>
+    <string name="zenpulse_expand_preview">Open full-screen preview</string>
+</resources>

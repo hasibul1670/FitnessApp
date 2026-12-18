@@ -1,10 +1,14 @@
-# MyBand Personal
+# ZenPulse
 
-A private Android companion for Xiaomi Smart Band 11, based on Gadgetbridge 2026.11.1. MyBand Personal saves activity and workout history locally and uses the Xiaomi protocol engine for discovery, authentication, background communication and band controls. Band 11 CN behavior requires the physical validation described below.
+A private Android companion for Xiaomi Smart Band 11, based on Gadgetbridge 2026.11.1. ZenPulse saves activity and workout history locally and uses the Xiaomi protocol engine for discovery, authentication, background communication and band controls. Band 11 CN behavior requires the physical validation described below.
 
 - **Install** — [Installation](INSTALLATION.md), [pairing](DEVICE_PAIRING_GUIDE.md), [authentication](AUTHENTICATION_SETUP.md), and [Samsung background setup](SAMSUNG_SETUP.md).
 - **Validate** — [Compatibility matrix](FEATURE_COMPATIBILITY_MATRIX.md), [test report and hardware procedure](TEST_REPORT.md), and [known limitations](KNOWN_LIMITATIONS.md).
 - **Develop** — [Architecture](ARCHITECTURE.md), [progress](DEVELOPMENT_PROGRESS.md), [changelog](CHANGELOG.md), and [licence notices](OPEN_SOURCE_NOTICES.md).
+
+## Branding
+
+[Brand guidelines](ZENPULSE_BRAND_GUIDELINES.md) · [Android design system](ZENPULSE_DESIGN_SYSTEM.md) · [Logo assets](LOGO_ASSET_GUIDE.md) · [Visual testing](UI_VISUAL_TEST_REPORT.md)
 
 ## Build
 

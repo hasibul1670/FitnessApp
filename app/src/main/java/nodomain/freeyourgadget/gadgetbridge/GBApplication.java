@@ -609,7 +609,7 @@ public class GBApplication extends Application {
     }
 
     public static final String PREF_ACCENT_COLOR = "pref_key_accent_color";
-    public static final String PREF_ACCENT_COLOR_DEFAULT = "red";
+    public static final String PREF_ACCENT_COLOR_DEFAULT = "mint";
 
     /**
      * The ThemeOverlay for the user's chosen accent color preset (Settings > User interface).
@@ -645,8 +645,10 @@ public class GBApplication extends Application {
             case "white":
                 return dark ? R.style.ThemeOverlay_App_Accent_White_Dark : R.style.ThemeOverlay_App_Accent_White_Light;
             case "red":
-            default:
                 return dark ? R.style.ThemeOverlay_App_Accent_Red_Dark : R.style.ThemeOverlay_App_Accent_Red_Light;
+            case "mint":
+            default:
+                return dark ? R.style.ThemeOverlay_App_Accent_Mint_Dark : R.style.ThemeOverlay_App_Accent_Mint_Light;
         }
     }
 

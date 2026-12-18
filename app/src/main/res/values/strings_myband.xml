@@ -24,7 +24,7 @@
     <string name="myband_setup">Samsung background setup</string>
     <string name="myband_about">About and licences</string>
     <string name="myband_app_info">Open app info</string>
-    <string name="myband_background_instructions">Allow Nearby devices and app notifications. In App info → Battery, select Unrestricted if background sync is interrupted. In Settings → Battery → Background usage limits, remove MyBand Personal from Sleeping and Deep sleeping apps, then add it to Never auto sleeping apps if available. Open the app once after setup, connect the band and test sync with the screen off.</string>
+    <string name="myband_background_instructions">Allow Nearby devices and app notifications. In App info → Battery, select Unrestricted if background sync is interrupted. In Settings → Battery → Background usage limits, remove ZenPulse from Sleeping and Deep sleeping apps, then add it to Never auto sleeping apps if available. Open the app once after setup, connect the band and test sync with the screen off.</string>
     <string name="myband_diagnostics">Connection diagnostics</string>
     <string name="myband_share_diagnostics">Share diagnostics</string>
     <string name="myband_unavailable">Unavailable</string>
@@ -32,12 +32,12 @@
     <string name="myband_enabled">On</string>
     <string name="myband_disabled">Off</string>
     <string name="myband_granted">Granted</string>
-    <string name="myband_diagnostics_report">MyBand Personal %1$s · Android API %2$d\nBluetooth %3$s\nScan access %4$s\nBand state %5$s\nFirmware %6$s\nLast authentication %7$s\nLast authentication attempt %8$s\nLast data saved %9$s\nLast transfer %10$s\nFiles processed %11$d\nFile errors %12$d\nBattery optimisation %13$s</string>
+    <string name="myband_diagnostics_report">ZenPulse %1$s · Android API %2$d\nBluetooth %3$s\nScan access %4$s\nBand state %5$s\nFirmware %6$s\nLast authentication %7$s\nLast authentication attempt %8$s\nLast data saved %9$s\nLast transfer %10$s\nFiles processed %11$d\nFile errors %12$d\nBattery optimisation %13$s</string>
     <string name="myband_export_json">Export health data as JSON</string>
     <string name="myband_export_csv">Export health data as CSV ZIP</string>
     <string name="myband_export_complete">Health export saved.</string>
     <string name="myband_export_failed">Health export failed. Check that the band has a local record and the destination is writable.</string>
-    <string name="myband_firmware_disabled">Band 11 firmware installation is disabled in MyBand Personal.</string>
+    <string name="myband_firmware_disabled">Band 11 firmware installation is disabled in ZenPulse.</string>
     <string name="myband_notification_access">Notification access</string>
     <string name="myband_background_sync">Automatic band sync</string>
     <string name="myband_background_sync_explanation">Fetch activity on reconnect and about once an hour while the band is connected.</string>

@@ -12,7 +12,7 @@ The gallery stores favourites and recently viewed items in Android SharedPrefere
 
 - Release and debug APKs assembled on Windows with JDK 21, Gradle 9.8.2 and Android SDK 37. Release-vital lint reported zero errors and warnings with the existing baseline enabled.
 - The 12 targeted JVM tests passed. The cases cover exact mainland product IDs, shared and Global model rejection, initialized-device requirements, and rejection of unverified files at the native Band 11 resolution.
-- The APK catalogue check passed for both outputs. The release APK is `com.personal.myband`, version 1.1.0, version code 10100. The release passed signature and 16 KiB alignment checks. Its signing certificate matches v1.0.0. [SHA-256 digests](../result/SHA256SUMS.txt)
+- The APK catalogue check passed for both outputs. The release APK is `com.personal.myband`, version 1.1.0, version code 10100. The release passed signature and 16 KiB alignment checks. Its signing certificate matches v1.0.0. [SHA-256 digests](../result/SHA256SUMS-v1.1.0.txt)
 - On an Android 17 x86_64 emulator, the signed APK installed over v1.0.0 and retained its saved Automatic band sync setting. The UI test opened the gallery and detail, searched the catalogue and verified favourite persistence after restart with aeroplane mode enabled and Wi-Fi disabled. It also exercised the five existing tabs, the sync toggle, diagnostics, and pairing entry.
 
 ## Physical hardware

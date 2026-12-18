@@ -405,7 +405,9 @@ public class ControlCenterv2 extends AppCompatActivity
             @Override
             public void onPageSelected(int position) {
                 if (rebuildingNav || position >= visibleTabs.size()) return;
-                int id = visibleTabs.get(position).itemId;
+                final NavTab tab = visibleTabs.get(position);
+                toolbar.setTitle(tab.titleRes);
+                int id = tab.itemId;
                 if (navigationView.getSelectedItemId() != id) {
                     navigationView.setSelectedItemId(id);
                 }
@@ -485,10 +487,9 @@ public class ControlCenterv2 extends AppCompatActivity
         // Open the Welcome flow on first run, only check permissions on next runs
         boolean firstRun = prefs.getBoolean("first_run", true);
         if (firstRun && BuildConfig.FLAVOR.equals("mainline")) {
-            prefs.getPreferences().edit()
-                    .putBoolean("first_run", false)
-                    .putBoolean("permission_pestering", false)
-                    .apply();
+            if (savedInstanceState == null) {
+                startActivity(new Intent(this, nodomain.freeyourgadget.gadgetbridge.activities.welcome.ZenPulseWelcomeActivity.class));
+            }
         } else if (firstRun) {
             launchWelcomeActivity();
         } else {

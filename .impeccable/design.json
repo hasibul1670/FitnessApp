@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T12:30:58+00:00",
+  "title": "Design System: ZenPulse",
+  "extensions": {
+    "colorMeta": {
+      "mint": {
+        "role": "primary",
+        "displayName": "Mint Emerald",
+        "tonalRamp": [
+          "#005441",
+          "#006B57",
+          "#43E6BA",
+          "#9DFBDD",
+          "#D1F6E8"
+        ]
+      },
+      "midnight": {
+        "role": "neutral",
+        "displayName": "Midnight",
+        "tonalRamp": [
+          "#000000",
+          "#080E15",
+          "#111E27",
+          "#192831",
+          "#223640"
+        ]
+      },
+      "active-energy": {
+        "role": "metric",
+        "displayName": "Active Energy"
+      }
+    },
+    "typographyMeta": {
+      "metric": {
+        "displayName": "Manrope Metric",
+        "purpose": "Tabular step and calorie values."
+      }
+    },
+    "breakpoints": [
+      {
+        "name": "stacked-activity",
+        "value": "350dp"
+      }
+    ]
+  },
+  "components": [],
+  "narrative": {
+    "northStar": "Find Your Rhythm.",
+    "overview": "An offline Android dashboard for daily activity and the Xiaomi Smart Band 11 CN.",
+    "keyCharacteristics": [
+      "Midnight and mint with flat tonal surfaces",
+      "Data-driven activity rings",
+      "Material Android controls and offline assets"
+    ],
+    "rules": [
+      {
+        "name": "Readable fitness values",
+        "body": "Use tabular figures and keep text labels alongside the charts.",
+        "section": "typography"
+      }
+    ]
+  }
+}

@@ -220,6 +220,12 @@ class WorkoutSummariesAdapter(
                 context.getString(R.string.activity_summaries_all_activities)
             }
 
+            if (activitiesCount == 0 && !isDashboardLoading && stats.firstItemDate == 0L && stats.lastItemDate == 0L) {
+                addSectionHeader(contentLayout, context, title, showDivider = false,
+                    meta = context.getString(R.string.widget_last_activity_none))
+                return
+            }
+
             // start and end are inverted when filter not applied, because items are sorted the other way
             val timeStart = if (dateFromFilter != 0L) {
                 DateTimeUtils.formatDate(Date(dateFromFilter))

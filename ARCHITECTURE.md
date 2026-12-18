@@ -1,6 +1,6 @@
 # Architecture
 
-MyBand Personal is a source fork of Gadgetbridge 2026.11.1 at upstream commit `0a56a2c2a2e9c1ceb0b80703bd35b5cb28e5647f`. The Band 11 coordinator and the inherited Xiaomi transports use the existing Protobuf message schemas, nonce/HMAC authentication and AES-CCM session handling. Bluetooth Classic is the Band 11 default, with Xiaomi BLE transport options where the firmware advertises a supported service. Band 11 groups device configuration through the matching coordinator and feature checks.
+ZenPulse is a source fork of Gadgetbridge 2026.11.1 at upstream commit `0a56a2c2a2e9c1ceb0b80703bd35b5cb28e5647f`. The Band 11 coordinator and the inherited Xiaomi transports use the existing Protobuf message schemas, nonce/HMAC authentication and AES-CCM session handling. Bluetooth Classic is the Band 11 default, with Xiaomi BLE transport options where the firmware advertises a supported service. Band 11 groups device configuration through the matching coordinator and feature checks.
 
 The fork retains the connection foreground service, Android companion integration, notification listener, health data fetcher, workout decoders, GreenDAO SQLite schema and migrations, and Health Connect integration. Device files are validated and parsed before the optional acknowledgement. Dashboard widgets and charts read through the same persistent sample providers. Android key storage, data export and sanitized diagnostics are integrated with those paths.
 
