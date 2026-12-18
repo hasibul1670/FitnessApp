@@ -53,7 +53,6 @@ object Band11DataExport {
 
     private fun writeJson(output: OutputStream, database: SQLiteDatabase, deviceId: Long) {
         JsonWriter(output.bufferedWriter(Charsets.UTF_8)).use { json ->
-            json.setSerializeNulls(true)
             json.beginObject()
             json.name("schema_version").value(1L)
             for ((name, table) in tables) {
