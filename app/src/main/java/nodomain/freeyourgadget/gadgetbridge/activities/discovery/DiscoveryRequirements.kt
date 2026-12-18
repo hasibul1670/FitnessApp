@@ -9,6 +9,7 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.core.location.LocationManagerCompat
+import nodomain.freeyourgadget.gadgetbridge.BuildConfig
 
 object DiscoveryRequirements {
     enum class Requirement {
@@ -18,9 +19,14 @@ object DiscoveryRequirements {
         BLUETOOTH_ENABLED,
     }
 
-    val permissions: List<String> = buildList {
-        add(Manifest.permission.ACCESS_COARSE_LOCATION)
-        add(Manifest.permission.ACCESS_FINE_LOCATION)
+    val requiresLocationForScan: Boolean
+        get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || BuildConfig.FLAVOR != "mainline"
+
+    val permissions: List<String> get() = buildList {
+        if (requiresLocationForScan) {
+            add(Manifest.permission.ACCESS_COARSE_LOCATION)
+            add(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             add(Manifest.permission.BLUETOOTH_SCAN)
             add(Manifest.permission.BLUETOOTH_CONNECT)
@@ -41,9 +47,11 @@ object DiscoveryRequirements {
         if (missingPermissions(context).isNotEmpty()) {
             return Requirement.PERMISSIONS_GRANTED
         }
-        val locationManager = context.getSystemService<LocationManager>()
-        if (locationManager == null || !LocationManagerCompat.isLocationEnabled(locationManager)) {
-            return Requirement.LOCATION_ENABLED
+        if (requiresLocationForScan) {
+            val locationManager = context.getSystemService<LocationManager>()
+            if (locationManager == null || !LocationManagerCompat.isLocationEnabled(locationManager)) {
+                return Requirement.LOCATION_ENABLED
+            }
         }
         if (!adapter.isEnabled) {
             return Requirement.BLUETOOTH_ENABLED

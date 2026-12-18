@@ -15,8 +15,14 @@ function Invoke-Adb {
 
 function Get-Screen {
     $dump = '/data/local/tmp/myband-smoke.xml'
-    $null = Invoke-Adb shell uiautomator dump $dump
-    [xml]((Invoke-Adb shell cat $dump) -join '')
+    for ($attempt = 0; $attempt -lt 6; $attempt++) {
+        $status = (& $Adb -s $Serial shell uiautomator dump $dump 2>&1) -join ''
+        if ($LASTEXITCODE -eq 0 -and $status -match 'dumped to:') {
+            return [xml]((Invoke-Adb shell cat $dump) -join '')
+        }
+        Start-Sleep -Milliseconds 750
+    }
+    throw 'Android UI Automator did not return a current screen.'
 }
 
 function Find-Node([xml]$Screen, [string]$XPath) {
@@ -31,6 +37,7 @@ function Tap-Node([System.Xml.XmlElement]$Node) {
     $x = [int](([int]$bounds.Groups[1].Value + [int]$bounds.Groups[3].Value) / 2)
     $y = [int](([int]$bounds.Groups[2].Value + [int]$bounds.Groups[4].Value) / 2)
     $null = Invoke-Adb shell input tap $x $y
+    Start-Sleep -Milliseconds 800
 }
 
 function Show-Tab([string]$Tab) {
@@ -46,10 +53,10 @@ $apkPath = (Resolve-Path -LiteralPath $Apk).Path
 Invoke-Adb install -r $apkPath
 $launcher = "$AppId/nodomain.freeyourgadget.gadgetbridge.activities.ControlCenterv2"
 $null = Invoke-Adb shell am force-stop $AppId
-Invoke-Adb shell am start -W -n $launcher
+Invoke-Adb shell am start -S -W -n $launcher
 
-$home = Get-Screen
-$null = Find-Node $home "//node[contains(@resource-id, ':id/band_action')]"
+$dashboardScreen = Get-Screen
+$null = Find-Node $dashboardScreen "//node[contains(@resource-id, ':id/band_action')]"
 foreach ($tab in @('health', 'workouts', 'devices')) { $null = Show-Tab $tab }
 $settings = Show-Tab 'settings'
 $sync = Find-Node $settings "//node[@text='Automatic band sync' and @checkable='true']"
@@ -59,15 +66,28 @@ $changed = Find-Node (Get-Screen) "//node[@text='Automatic band sync' and @check
 if ($changed.GetAttribute('checked') -eq $before) { throw 'Automatic band sync toggle did not change.' }
 Tap-Node $changed
 
-Tap-Node (Find-Node (Get-Screen) "//node[@text='Connection diagnostics']")
+$settings = Get-Screen
+$diagnostics = $settings.SelectSingleNode("//node[@text='Connection diagnostics']")
+if (!$diagnostics) {
+    $pane = Find-Node $settings "//node[@class='android.widget.ScrollView' and @scrollable='true']"
+    $bounds = [regex]::Match($pane.GetAttribute('bounds'), '^\[(\d+),(\d+)\]\[(\d+),(\d+)\]$')
+    if (!$bounds.Success) { throw 'Could not parse the Settings scroll area.' }
+    $x = [int](([int]$bounds.Groups[1].Value + [int]$bounds.Groups[3].Value) / 2)
+    $top = [int]$bounds.Groups[2].Value
+    $height = [int]$bounds.Groups[4].Value - $top
+    $null = Invoke-Adb shell input swipe $x ($top + [int]($height * 0.84)) $x ($top + [int]($height * 0.26)) 350
+    Start-Sleep -Milliseconds 800
+    $diagnostics = Find-Node (Get-Screen) "//node[@text='Connection diagnostics']"
+}
+Tap-Node $diagnostics
 $null = Find-Node (Get-Screen) "//node[contains(@text, 'Last authentication attempt')]"
 $null = Invoke-Adb shell input keyevent 4
-$home = Show-Tab 'dashboard'
-Tap-Node (Find-Node $home "//node[contains(@resource-id, ':id/band_action')]")
+$dashboardScreen = Show-Tab 'dashboard'
+Tap-Node (Find-Node $dashboardScreen "//node[contains(@resource-id, ':id/band_action')]")
 $firstPairScreen = Get-Screen
 $null = Find-Node $firstPairScreen "//node[contains(@resource-id, ':id/discovery_requirements_primary') or contains(@resource-id, ':id/discovery_start')]"
 
 $null = Invoke-Adb shell am force-stop $AppId
-Invoke-Adb shell am start -W -n $launcher
+Invoke-Adb shell am start -S -W -n $launcher
 $null = Find-Node (Get-Screen) "//node[contains(@resource-id, ':id/band_action')]"
 'Installed, launched, opened each tab, exercised sync settings and diagnostics, opened pairing, and relaunched.'

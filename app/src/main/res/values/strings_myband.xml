@@ -41,4 +41,5 @@
     <string name="myband_notification_access">Notification access</string>
     <string name="myband_background_sync">Automatic band sync</string>
     <string name="myband_background_sync_explanation">Fetch activity on reconnect and about once an hour while the band is connected.</string>
+    <string name="myband_discovery_nearby">Allow Nearby devices to find and connect to your band.</string>
 </resources>

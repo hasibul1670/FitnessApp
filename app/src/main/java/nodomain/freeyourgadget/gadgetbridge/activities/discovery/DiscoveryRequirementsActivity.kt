@@ -110,7 +110,11 @@ class DiscoveryRequirementsActivity : AbstractGBActivity() {
             Requirement.PERMISSIONS_GRANTED -> show(
                 icon = R.drawable.ic_shield,
                 title = R.string.first_start_permissions_title,
-                text = R.string.discovery_requirements_permissions_text,
+                text = if (DiscoveryRequirements.requiresLocationForScan) {
+                    R.string.discovery_requirements_permissions_text
+                } else {
+                    R.string.myband_discovery_nearby
+                },
                 primary = if (permissionsPermanentlyDenied) {
                     R.string.contact_picker_open_settings to {
                         openSettings(
