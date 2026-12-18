@@ -7,3 +7,5 @@
 - Added the personal package and launcher, five top-level destinations, the Home sync card, and device-capability-driven health links. Reused the upstream device and workout screens.
 - Integrated Band 11 Keystore credentials into both provisioning and key replacement. Added file-level diagnostics, acknowledgement ordering, CSV ZIP/JSON export and a Band 11 firmware installation guard.
 - Added a Windows build and signing script, focused regression fixtures and the hardware verification procedure.
+- Rebuilt both deliverables after verifying the Android 17 permission flow. The final signed release and debug APK passed metadata, signature, alignment and checksum checks.
+- Verified both APKs on the Android 17 emulator, including the five tabs, pairing entry, diagnostics, and process relaunch. Tested the band credential store against Android Keystore. A signed update retained the saved sync preference, and granting Nearby devices opened discovery with Location disabled.

@@ -19,6 +19,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assume.assumeFalse;
+import static org.junit.Assume.assumeTrue;
 
 /**
  * Tests dynamic enablement and disablement of file appenders.
@@ -43,6 +45,7 @@ public class LoggingTest extends TestBase {
 
     @Test
     public void testToggleLogging() {
+        assumeFalse(BuildConfig.FLAVOR.equals("mainline"));
         final Logging logging = Logging.getInstance();
 
         try {
@@ -81,6 +84,7 @@ public class LoggingTest extends TestBase {
 
     @Test
     public void testTogglingTheFileLoggerMovesTheRootLevel() {
+        assumeFalse(BuildConfig.FLAVOR.equals("mainline"));
         final Logging logging = Logging.getInstance();
         final ch.qos.logback.classic.Logger root =
                 (ch.qos.logback.classic.Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
@@ -113,6 +117,19 @@ public class LoggingTest extends TestBase {
     }
 
     @Test
+    public void testPersonalBuildKeepsRawLogsDisabled() {
+        assumeTrue(BuildConfig.FLAVOR.equals("mainline"));
+        final Logging logging = Logging.getInstance();
+        logging.setFileLoggingEnabled(true);
+        logging.setTraceLogging(true);
+
+        assertNull(logging.getFileLogger());
+        final ch.qos.logback.classic.Logger root =
+                (ch.qos.logback.classic.Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
+        assertEquals(Level.OFF, root.getLevel());
+    }
+
+    @Test
     public void testLazyLogFormatMatchesTheEagerOne() {
         final byte[] bytes = {0xa, 1, (byte) 255};
 
@@ -127,6 +144,7 @@ public class LoggingTest extends TestBase {
      */
     @Test
     public void testLogLeftFromAnEarlierDayIsRolledOverWhenLoggingStarts() throws Exception {
+        assumeFalse(BuildConfig.FLAVOR.equals("mainline"));
         final Logging logging = Logging.getInstance();
         // start once to learn where the log lives, then stop so an old one can be put there
         logging.setFileLoggingEnabled(true);

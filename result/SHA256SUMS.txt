@@ -1,0 +1,2 @@
+34c28c14ce8bb8e9f44cb2919fce8c02401c069e692f4329e93249e1a4e0ed16  MyBand-Personal-v1.0.0.apk
+87559a4aebe5422542ad288c9f13e33d160541a419f97a8d4874c61da5ff05ab  MyBand-Personal-Debug.apk
