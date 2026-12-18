@@ -74,6 +74,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+import nodomain.freeyourgadget.gadgetbridge.BuildConfig;
 import nodomain.freeyourgadget.gadgetbridge.GBApplication;
 import nodomain.freeyourgadget.gadgetbridge.R;
 import nodomain.freeyourgadget.gadgetbridge.activities.dashboard.data.DashboardPreferences;
@@ -483,7 +484,12 @@ public class ControlCenterv2 extends AppCompatActivity
 
         // Open the Welcome flow on first run, only check permissions on next runs
         boolean firstRun = prefs.getBoolean("first_run", true);
-        if (firstRun) {
+        if (firstRun && BuildConfig.FLAVOR.equals("mainline")) {
+            prefs.getPreferences().edit()
+                    .putBoolean("first_run", false)
+                    .putBoolean("permission_pestering", false)
+                    .apply();
+        } else if (firstRun) {
             launchWelcomeActivity();
         } else {
             pesterWithPermissions = prefs.getBoolean("permission_pestering", true);

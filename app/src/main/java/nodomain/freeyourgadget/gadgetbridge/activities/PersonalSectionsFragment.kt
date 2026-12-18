@@ -31,6 +31,8 @@ import androidx.core.view.setPadding
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.materialswitch.MaterialSwitch
+import nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.Band11BackgroundSync
 import nodomain.freeyourgadget.gadgetbridge.BuildConfig
 import nodomain.freeyourgadget.gadgetbridge.GBApplication
 import nodomain.freeyourgadget.gadgetbridge.R
@@ -93,6 +95,18 @@ class PersonalSectionsFragment : Fragment() {
 
     private fun showSettings(list: LinearLayout) {
         list.heading(R.string.myband_settings)
+        list.addView(MaterialSwitch(requireContext()).apply {
+            setText(R.string.myband_background_sync)
+            minHeight = dp(54)
+            isChecked = Band11BackgroundSync.isEnabled()
+            setOnCheckedChangeListener { _, enabled ->
+                Band11BackgroundSync.setEnabled(requireContext(), enabled)
+            }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        list.caption(R.string.myband_background_sync_explanation)
+        list.link(R.string.first_start_permissions_title, R.drawable.ic_shield) {
+            startActivity(Intent(requireContext(), PermissionsActivity::class.java))
+        }
         list.link(R.string.myband_preferences, R.drawable.ic_settings) {
             startActivity(Intent(requireContext(), SettingsActivity::class.java))
         }

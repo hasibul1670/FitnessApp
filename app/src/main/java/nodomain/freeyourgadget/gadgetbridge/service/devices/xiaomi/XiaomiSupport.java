@@ -46,6 +46,8 @@ import nodomain.freeyourgadget.gadgetbridge.devices.SleepAsAndroidFeature;
 import nodomain.freeyourgadget.gadgetbridge.devices.xiaomi.XiaomiCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.xiaomi.XiaomiFWHelper;
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
+import nodomain.freeyourgadget.gadgetbridge.model.DeviceType;
+import nodomain.freeyourgadget.gadgetbridge.model.RecordedDataTypes;
 import nodomain.freeyourgadget.gadgetbridge.model.Alarm;
 import nodomain.freeyourgadget.gadgetbridge.model.CalendarEventSpec;
 import nodomain.freeyourgadget.gadgetbridge.model.CallSpec;
@@ -360,7 +362,7 @@ public class XiaomiSupport extends AbstractBluetoothDeviceSupport {
     @Override
     public void onInstallApp(final Uri uri, @NonNull final Bundle options) {
         final XiaomiFWHelper fwHelper = new XiaomiFWHelper(uri, getContext());
-        if (getDevice().getType() == nodomain.freeyourgadget.gadgetbridge.model.DeviceType.MIBAND11 && fwHelper.isFirmware()) {
+        if (getDevice().getType() == DeviceType.MIBAND11 && fwHelper.isFirmware()) {
             GB.toast(getContext().getString(R.string.myband_firmware_disabled), Toast.LENGTH_LONG, GB.WARN);
             return;
         }
@@ -471,6 +473,10 @@ public class XiaomiSupport extends AbstractBluetoothDeviceSupport {
 
         for (final AbstractXiaomiService service : mServiceMap.values()) {
             service.initialize();
+        }
+        if (getDevice().getType() == DeviceType.MIBAND11
+                && Band11BackgroundSync.isEnabled()) {
+            healthService.onFetchRecordedData(RecordedDataTypes.TYPE_SYNC);
         }
     }
 
