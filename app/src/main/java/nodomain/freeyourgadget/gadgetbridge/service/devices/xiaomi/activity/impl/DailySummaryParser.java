@@ -97,6 +97,11 @@ public class DailySummaryParser extends XiaomiActivityParser {
 
     @Override
     public boolean parse(final Context context, final GBDevice device, final XiaomiActivityFileId fileId, final byte[] bytes) {
+        // An empty v5 summary for a completed day cannot replace the day's existing totals.
+        if (fileId.getVersion() == 5 && bytes.length >= 16
+                && bytes[8] == 0 && bytes[9] == 0 && bytes[10] == 0 && bytes[11] == 0) {
+            return false;
+        }
         final XiaomiDailySummarySample sample = decode(fileId, bytes);
         if (sample == null) {
             return false;

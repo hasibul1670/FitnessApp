@@ -20,6 +20,7 @@ import nodomain.freeyourgadget.gadgetbridge.model.ActivityAmount;
 import nodomain.freeyourgadget.gadgetbridge.model.ActivityAmounts;
 import nodomain.freeyourgadget.gadgetbridge.model.ActivitySample;
 import nodomain.freeyourgadget.gadgetbridge.model.ActivityUser;
+import nodomain.freeyourgadget.gadgetbridge.model.DailyTotals;
 import nodomain.freeyourgadget.gadgetbridge.util.LimitedQueue;
 
 abstract class StepsFragment<T extends ChartsData> extends AbstractChartFragment<T> {
@@ -63,6 +64,7 @@ abstract class StepsFragment<T extends ChartsData> extends AbstractChartFragment
                     totalDistance += amount.getTotalDistance();
                 }
             }
+            totalSteps = DailyTotals.withBand11StepSummary(db, day, device, totalSteps);
             double distance = totalDistance;
             if (totalDistance == 0 && totalSteps > 0) {
                 // For gadgets that do not report distance, compute it from the steps

@@ -19,3 +19,10 @@ Research baseline is Gadgetbridge 2026.11.1. The upstream Band 11 coordinator in
 | Android 17 / One UI 9 | Official SDK 37.0 exists. The fork compiles against it using the upstream target SDK 35. | Samsung runtime behavior pending |
 
 Sources: [Band 11 support PR](https://codeberg.org/Freeyourgadget/Gadgetbridge/pulls/7054), [Gadgetbridge 2026.11.1](https://codeberg.org/Freeyourgadget/Gadgetbridge/releases/tag/2026.11.1), [Xiaomi device list](https://gadgetbridge.org/gadgets/wearables/xiaomi/), [Xiaomi protobuf support](https://gadgetbridge.org/basics/topics/xiaomi-protobuf/), [Android 17 SDK](https://developer.android.com/about/versions/17/setup-sdk), [Samsung background app management](https://developer.samsung.com/mobile/app-management.html).
+
+## CN and firmware findings
+
+- In issue 7450 a Smart Band 11 NFC CN unit reported a valid daily step total with zero steps in the available per-minute files. A Global unit reported valid per-minute steps. MyBand Personal uses the band’s recorded daily value in day totals when the per-minute sum is zero. It keeps intraday graphs and Health Connect step records based on available minute measurements. [CN and Global comparison](https://codeberg.org/Freeyourgadget/Gadgetbridge/issues/7450)
+- Reviewed upstream `master` at `c9750aef43fdc7889eeec1017a578788dc8f0963`. Its new daily-summary validity check corroborates empty v5 summary files. The fork protects existing totals from an empty v5 summary.
+- The Band 11 connection defaults to Classic SPP UUID `1101`. The inherited BLE v2 implementation recognizes service `FE95` with characteristics `005E` and `005F`. BLE v1 recognizes several Xiaomi-specific sets documented in `XiaomiUuids.java`. Exact GATT exposure on this CN band requires a physical scan.
+- Upstream issues document sleep summary v6 failures on newer firmware and workout summary v12 gaps. These layouts require verified parsers and hardware validation. [Sleep v6](https://codeberg.org/Freeyourgadget/Gadgetbridge/issues/7375) · [Workout v12](https://codeberg.org/Freeyourgadget/Gadgetbridge/issues/7602)

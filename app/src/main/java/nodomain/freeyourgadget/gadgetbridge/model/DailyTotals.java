@@ -37,6 +37,8 @@ import nodomain.freeyourgadget.gadgetbridge.devices.DefaultRestingMetabolicRateP
 import nodomain.freeyourgadget.gadgetbridge.devices.DeviceCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.SampleProvider;
 import nodomain.freeyourgadget.gadgetbridge.devices.SleepSessionProvider;
+import nodomain.freeyourgadget.gadgetbridge.devices.XiaomiDailySummarySampleProvider;
+import nodomain.freeyourgadget.gadgetbridge.entities.XiaomiDailySummarySample;
 import nodomain.freeyourgadget.gadgetbridge.entities.AbstractActivitySample;
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
 import nodomain.freeyourgadget.gadgetbridge.util.SleepRangeUtils;
@@ -121,7 +123,8 @@ public class DailyTotals implements Serializable {
         totalRestingCalories = getRestingCaloriesOfDay(handler, day, device);
 
         // Purposely not including awake sleep
-        return new DailyTotals(totalSteps, totalDistance, sleep, totalActiveCalories, totalRestingCalories);
+        return new DailyTotals(withBand11StepSummary(handler, day, device, totalSteps),
+                totalDistance, sleep, totalActiveCalories, totalRestingCalories);
     }
     
     public static long getDailyStepsForDevice(GBDevice device, Calendar day, DBHandler handler) {
@@ -135,7 +138,31 @@ public class DailyTotals implements Serializable {
             totalSteps += amount.getTotalSteps();
         }
 
-        return totalSteps;
+        return withBand11StepSummary(handler, day, device, totalSteps);
+    }
+
+    /** Firmware can provide a daily total while omitting every per-minute step count. */
+    public static long withBand11StepSummary(final DBHandler db, final Calendar day,
+                                            final GBDevice device, final long sampleTotal) {
+        if (device.getType() != DeviceType.MIBAND11 || sampleTotal > 0) {
+            return sampleTotal;
+        }
+        final Calendar start = (Calendar) day.clone();
+        start.set(Calendar.HOUR_OF_DAY, 0);
+        start.set(Calendar.MINUTE, 0);
+        start.set(Calendar.SECOND, 0);
+        start.set(Calendar.MILLISECOND, 0);
+        final Calendar end = (Calendar) start.clone();
+        end.add(Calendar.DATE, 1);
+
+        final var provider = new XiaomiDailySummarySampleProvider(device, db.getDaoSession());
+        long summarySteps = 0;
+        for (final XiaomiDailySummarySample sample : provider.getAllSamples(start.getTimeInMillis(), end.getTimeInMillis() - 1L)) {
+            if (sample.getSteps() != null) {
+                summarySteps = Math.max(summarySteps, sample.getSteps());
+            }
+        }
+        return summarySteps;
     }
 
     private static long[] getTotalsSleepForDay(final DBHandler db, final Calendar day, final GBDevice device) {

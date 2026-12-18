@@ -85,7 +85,11 @@ class StepsDailyFragment : AbstractCoroutineChartFragment<StepsDailyFragment.Scr
         val tsEnd = tsStart + 24 * 60 * 60 - 1
 
         val samples = scope.activitySamples(host.device, tsStart, tsEnd)
-        val totals = StepsDailyChartData.buildDailyTotals(samples)
+        val minuteTotals = StepsDailyChartData.buildDailyTotals(samples)
+        val totalSteps = scope.db {
+            nodomain.freeyourgadget.gadgetbridge.model.DailyTotals.withBand11StepSummary(it, day, host.device, minuteTotals.steps)
+        }
+        val totals = minuteTotals.copy(steps = totalSteps)
         val spec = StepsDailyChartData.buildChartSpec(samples, tsStart, stepsColor, stepsGoal)
         return ScreenData(totals, spec)
     }
