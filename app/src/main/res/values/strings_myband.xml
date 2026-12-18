@@ -1,0 +1,42 @@
+<resources>
+    <string name="myband_key_instructions">Enter the 32-character hexadecimal key for this band from your authorised Mi Fitness setup. The optional 0x prefix is accepted. Reconnect after saving a replacement key.</string>
+    <string name="myband_key_missing">Band 11 key is missing or cannot be opened. Enter the current key under Device → Authentication and reconnect.</string>
+    <string name="myband_key_saved">Key saved. Disconnect and reconnect to use it.</string>
+    <string name="myband_key_save_error">Android Keystore could not save the key. Unlock the phone and try again.</string>
+    <string name="myband_transport_required">This BLE service does not support encrypted Band 11 authentication. Select Bluetooth Classic in the band’s connection settings.</string>
+    <item name="bottom_nav_health" type="id" />
+    <item name="bottom_nav_settings" type="id" />
+    <string name="myband_health">Health</string>
+    <string name="myband_settings">Settings</string>
+    <string name="myband_health_empty">Pair your Smart Band 11 to see its health history here.</string>
+    <string name="myband_health_availability">Charts show readings received from your band. Availability varies with firmware and monitoring settings.</string>
+    <string name="myband_pair">Pair Smart Band 11</string>
+    <string name="myband_model">Xiaomi Smart Band 11</string>
+    <string name="myband_sync">Sync now</string>
+    <string name="myband_connect">Connect band</string>
+    <string name="myband_syncing">Syncing…</string>
+    <string name="myband_home_empty">Pair your band to sync activity, sleep and workouts.</string>
+    <string name="myband_status_parts">%1$s · %2$s</string>
+    <string name="myband_battery">%1$d%% battery</string>
+    <string name="myband_last_saved">Last data saved %1$s</string>
+    <string name="myband_preferences">App preferences</string>
+    <string name="myband_backups">Data, backup and restore</string>
+    <string name="myband_setup">Samsung background setup</string>
+    <string name="myband_about">About and licences</string>
+    <string name="myband_app_info">Open app info</string>
+    <string name="myband_background_instructions">Allow Nearby devices and app notifications. In App info → Battery, select Unrestricted if background sync is interrupted. In Settings → Battery → Background usage limits, remove MyBand Personal from Sleeping and Deep sleeping apps, then add it to Never auto sleeping apps if available. Open the app once after setup, connect the band and test sync with the screen off.</string>
+    <string name="myband_diagnostics">Connection diagnostics</string>
+    <string name="myband_share_diagnostics">Share diagnostics</string>
+    <string name="myband_unavailable">Unavailable</string>
+    <string name="myband_permission_needed">Permission needed</string>
+    <string name="myband_enabled">On</string>
+    <string name="myband_disabled">Off</string>
+    <string name="myband_granted">Granted</string>
+    <string name="myband_diagnostics_report">MyBand Personal %1$s · Android API %2$d\nBluetooth %3$s\nScan access %4$s\nBand state %5$s\nFirmware %6$s\nLast authentication %7$s\nLast authentication attempt %8$s\nLast data saved %9$s\nLast transfer %10$s\nFiles processed %11$d\nFile errors %12$d\nBattery optimisation %13$s</string>
+    <string name="myband_export_json">Export health data as JSON</string>
+    <string name="myband_export_csv">Export health data as CSV ZIP</string>
+    <string name="myband_export_complete">Health export saved.</string>
+    <string name="myband_export_failed">Health export failed. Check that the band has a local record and the destination is writable.</string>
+    <string name="myband_firmware_disabled">Band 11 firmware installation is disabled in MyBand Personal.</string>
+    <string name="myband_notification_access">Notification access</string>
+</resources>

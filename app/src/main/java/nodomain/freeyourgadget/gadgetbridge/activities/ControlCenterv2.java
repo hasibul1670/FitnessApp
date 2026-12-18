@@ -115,8 +115,10 @@ public class ControlCenterv2 extends AppCompatActivity
 
     enum NavTab {
         DASHBOARD("dashboard", R.id.bottom_nav_dashboard, R.string.bottom_nav_dashboard, R.drawable.ic_dashboard),
+        HEALTH("health", R.id.bottom_nav_health, R.string.myband_health, R.drawable.ic_health),
         WORKOUTS("workouts",   R.id.bottom_nav_workouts,  R.string.bottom_nav_workouts,  R.drawable.ic_activity_running),
-        DEVICES("devices",     R.id.bottom_nav_devices,   R.string.bottom_nav_devices,   R.drawable.ic_devices_other);
+        DEVICES("devices",     R.id.bottom_nav_devices,   R.string.bottom_nav_devices,   R.drawable.ic_devices_other),
+        SETTINGS("settings", R.id.bottom_nav_settings, R.string.myband_settings, R.drawable.ic_settings);
 
         final String key; final int itemId, titleRes, iconRes;
         NavTab(String key, int itemId, int titleRes, int iconRes) {
@@ -221,30 +223,14 @@ public class ControlCenterv2 extends AppCompatActivity
      * @return true if the visible tabs have changed
      */
     private boolean rebuildBottomNav() {
-        boolean supportsActivityTracking = false;
-        boolean supportsRecordedActivities = false;
-
-        // Determine availability of device with activity tracking and/or recording functionality
-        List<GBDevice> devices = GBApplication.app().getDeviceManager().getDevices();
-        for (GBDevice dev : devices) {
-            if (dev.getDeviceCoordinator().supportsActivityTracking(dev)) {
-                supportsActivityTracking = true;
-            }
-            if (dev.getDeviceCoordinator().supportsRecordedActivities(dev)) {
-                supportsRecordedActivities = true;
-            }
-            if (supportsActivityTracking && supportsRecordedActivities) break;
-        }
-
         GBPrefs prefs = GBApplication.getPrefs();
-        List<String> mainScreensPref = prefs.getList("main_screens", Arrays.asList("dashboard", "workouts", "devices"));
+        List<String> mainScreensPref = prefs.getList("main_screens", Arrays.asList("dashboard", "health", "workouts", "devices", "settings"));
         final List<NavTab> tabs = new ArrayList<>();
         Set<NavTab> seen = EnumSet.noneOf(NavTab.class);
         for (String token : mainScreensPref) {
             NavTab tab = NavTab.fromKey(token.trim());
             if (tab == null || !seen.add(tab)) continue;
-            if (tab == NavTab.DASHBOARD && !supportsActivityTracking) continue;
-            if (tab == NavTab.WORKOUTS && !supportsRecordedActivities) continue;
+
             tabs.add(tab);
         }
 
@@ -330,6 +316,7 @@ public class ControlCenterv2 extends AppCompatActivity
         // Initialize drawer
         NavigationView drawerNavigationView = findViewById(R.id.nav_view);
         drawerNavigationView.setNavigationItemSelectedListener(this);
+        drawerNavigationView.getMenu().findItem(R.id.action_debug).setVisible(false);
 
         View navigationHeaderView = drawerNavigationView.getHeaderView(0).findViewById(R.id.drawer_header);
         final int headerPaddingLeft = navigationHeaderView.getPaddingLeft();
@@ -689,7 +676,9 @@ public class ControlCenterv2 extends AppCompatActivity
         public Fragment createFragment(int position) {
             return switch (visibleTabs.get(position)) {
                 case DASHBOARD -> new DashboardFragment();
+                case HEALTH -> PersonalSectionsFragment.create(true);
                 case WORKOUTS -> new WorkoutListFragment();
+                case SETTINGS -> PersonalSectionsFragment.create(false);
                 default -> new DevicesFragment();
             };
         }

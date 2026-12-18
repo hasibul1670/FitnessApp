@@ -73,6 +73,9 @@ public class Logging {
     }
 
     public void setFileLoggingEnabled(final boolean enable) {
+        if (BuildConfig.FLAVOR.equals("mainline")) {
+            return;
+        }
         try {
             if (!isFileLoggerInitialized()) {
                 init();
@@ -175,7 +178,9 @@ public class Logging {
     }
 
     private void applyRootLevel() {
-        final Level level = resolveRootLevel(traceEnabled, fileLogger != null, BuildConfig.DEBUG);
+        final Level level = BuildConfig.FLAVOR.equals("mainline")
+                ? Level.OFF
+                : resolveRootLevel(traceEnabled, fileLogger != null, BuildConfig.DEBUG);
         try {
             ch.qos.logback.classic.Logger root = (ch.qos.logback.classic.Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
             root.setLevel(level);

@@ -14,7 +14,7 @@
 
     <!-- Raised to DEBUG or TRACE by nodomain.freeyourgadget.gadgetbridge.Logging, depending on
          where the log is being written. This level applies until it does so. -->
-    <root level="INFO">
+    <root level="OFF">
         <appender-ref ref="STDOUT" />
         <!-- The FILE appender is added programmatically by nodomain.freeyourgadget.gadgetbridge.Logging -->
     </root>

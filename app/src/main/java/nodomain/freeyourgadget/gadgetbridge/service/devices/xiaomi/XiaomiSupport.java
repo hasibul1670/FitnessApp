@@ -22,6 +22,7 @@ import android.content.Context;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Bundle;
+import android.widget.Toast;
 import android.os.Looper;
 
 import androidx.annotation.NonNull;
@@ -359,6 +360,10 @@ public class XiaomiSupport extends AbstractBluetoothDeviceSupport {
     @Override
     public void onInstallApp(final Uri uri, @NonNull final Bundle options) {
         final XiaomiFWHelper fwHelper = new XiaomiFWHelper(uri, getContext());
+        if (getDevice().getType() == nodomain.freeyourgadget.gadgetbridge.model.DeviceType.MIBAND11 && fwHelper.isFirmware()) {
+            GB.toast(getContext().getString(R.string.myband_firmware_disabled), Toast.LENGTH_LONG, GB.WARN);
+            return;
+        }
 
         if (!fwHelper.isValid()) {
             LOG.warn("Uri {} is not valid", uri);

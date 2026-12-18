@@ -228,6 +228,13 @@ public class SettingsActivity extends AbstractSettingsActivityV2 implements Acti
                 });
             }
 
+            if (BuildConfig.FLAVOR.equals("mainline")) {
+                for (String hidden : List.of("log_to_file", "log_level_trace", "log_restart",
+                        "pref_category_internethelper", "pref_category_online_fitness_trackers")) {
+                    final Preference entry = findPreference(hidden);
+                    if (entry != null) entry.setVisible(false);
+                }
+            }
             final SwitchPreferenceCompat logToFilePreference = findPreference("log_to_file");
             if (logToFilePreference != null) {
                 logToFilePreference.setOnPreferenceChangeListener((preference, newVal) -> {

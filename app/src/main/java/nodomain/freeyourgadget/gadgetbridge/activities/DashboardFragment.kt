@@ -66,7 +66,11 @@ import nodomain.freeyourgadget.gadgetbridge.activities.dashboard.WidgetGridLayou
 import nodomain.freeyourgadget.gadgetbridge.activities.dashboard.WidgetInstanceSettingsActivity
 import nodomain.freeyourgadget.gadgetbridge.activities.dashboard.WidgetPickerActivity
 import nodomain.freeyourgadget.gadgetbridge.activities.dashboard.showVariantPreviews
+import nodomain.freeyourgadget.gadgetbridge.activities.discovery.DiscoveryActivityV2
 import nodomain.freeyourgadget.gadgetbridge.databinding.FragmentDashboardBinding
+import nodomain.freeyourgadget.gadgetbridge.devices.DeviceManager
+import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice
+import nodomain.freeyourgadget.gadgetbridge.model.RecordedDataTypes
 import nodomain.freeyourgadget.gadgetbridge.util.BarShade
 import nodomain.freeyourgadget.gadgetbridge.util.DateTimeUtils
 import nodomain.freeyourgadget.gadgetbridge.util.kotlin.getDevice
@@ -127,6 +131,7 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 GBApplication.ACTION_NEW_DATA -> intent.getDevice()?.let(viewModel::onNewData)
+                GBDevice.ACTION_DEVICE_CHANGED, DeviceManager.ACTION_DEVICES_CHANGED -> renderBand()
             }
         }
     }
@@ -187,6 +192,8 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
 
         val filter = IntentFilter()
         filter.addAction(GBApplication.ACTION_NEW_DATA)
+        filter.addAction(GBDevice.ACTION_DEVICE_CHANGED)
+        filter.addAction(DeviceManager.ACTION_DEVICES_CHANGED)
         LocalBroadcastManager.getInstance(requireContext()).registerReceiver(receiver, filter)
         receiverRegistered = true
 
@@ -195,6 +202,7 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
 
     override fun onResume() {
         super.onResume()
+        renderBand()
         if (viewModel.consumeStartEditingRequest()) {
             startEditing()
         } else {
@@ -274,6 +282,7 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
         }
         binder.submitStates(state.items.associate { it.instanceId to it.state })
 
+        binding.bandCard.visibility = if (state.editState == null) View.VISIBLE else View.GONE
         renderDate(state, binding)
         noticesController?.submit(state.notices)
         binding.dashboardDiscard.isEnabled = state.editState?.canDiscard == true
@@ -281,6 +290,40 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
 
         if (state.editState != null && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
             editModeController?.start()
+        }
+    }
+
+    private fun renderBand() {
+        val binding = _binding ?: return
+        val band = PersonalSectionsFragment.savedBand()
+        if (band == null) {
+            binding.bandStatus.setText(R.string.myband_home_empty)
+            binding.bandLastSaved.visibility = View.GONE
+            binding.bandAction.isEnabled = true
+            binding.bandAction.setText(R.string.myband_pair)
+            binding.bandAction.setOnClickListener {
+                startActivity(Intent(requireContext(), DiscoveryActivityV2::class.java))
+            }
+            return
+        }
+
+        val state = band.getStateString(requireContext())
+        val battery = band.getBatteryLevel(0)
+        binding.bandStatus.text = if (battery in 0..100) {
+            getString(R.string.myband_status_parts, state, getString(R.string.myband_battery, battery))
+        } else state
+        val lastSaved = PersonalSectionsFragment.formatTimestamp(PersonalSectionsFragment.lastSaved(band))
+        binding.bandLastSaved.visibility = if (lastSaved == null) View.GONE else View.VISIBLE
+        binding.bandLastSaved.text = lastSaved?.let { getString(R.string.myband_last_saved, it) }
+        binding.bandAction.isEnabled = !band.isBusy
+        binding.bandAction.setText(when {
+            band.isBusy -> R.string.myband_syncing
+            band.isInitialized -> R.string.myband_sync
+            else -> R.string.myband_connect
+        })
+        binding.bandAction.setOnClickListener {
+            val service = GBApplication.deviceService(band)
+            if (band.isInitialized) service.onFetchRecordedData(RecordedDataTypes.TYPE_SYNC) else service.connect()
         }
     }
 

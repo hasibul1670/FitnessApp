@@ -45,6 +45,7 @@ import nodomain.freeyourgadget.gadgetbridge.entities.DaoSession;
 import nodomain.freeyourgadget.gadgetbridge.entities.Device;
 import nodomain.freeyourgadget.gadgetbridge.entities.XiaomiActivityFile;
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
+import nodomain.freeyourgadget.gadgetbridge.model.DeviceType;
 import nodomain.freeyourgadget.gadgetbridge.service.btle.BLETypeConversions;
 import nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.XiaomiPreferences;
 import nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.XiaomiSupport;
@@ -60,6 +61,8 @@ public class XiaomiActivityFileFetcher {
     private final Queue<XiaomiActivityFileId> mFetchQueue = new PriorityQueue<>();
     private ByteArrayOutputStream mBuffer = new ByteArrayOutputStream();
     private boolean isFetching = false;
+    private int filesProcessed;
+    private int filesFailed;
     private volatile boolean awaitingPastResponse = false;
     private final AtomicBoolean queueHeld = new AtomicBoolean(false);
 
@@ -71,6 +74,7 @@ public class XiaomiActivityFileFetcher {
 
     public void dispose() {
         clearTimeout();
+        if (isFetching) recordBand11Transfer("Interrupted");
         awaitingPastResponse = false;
         queueHeld.set(false);
     }
@@ -83,6 +87,7 @@ public class XiaomiActivityFileFetcher {
         // #4305 - Set the timeout in case the watch does not send the file
         this.timeoutHandler.postDelayed(() -> {
             LOG.warn("Timed out waiting for activity file with {} bytes in the buffer", mBuffer.size());
+            filesFailed++;
             awaitingPastResponse = false;
             triggerNextFetch();
         }, 5000L);
@@ -91,6 +96,11 @@ public class XiaomiActivityFileFetcher {
     public void addChunk(final byte[] chunk) {
         clearTimeout();
 
+        if (chunk == null || chunk.length < 4) {
+            filesFailed++;
+            triggerNextFetch();
+            return;
+        }
         final int total = BLETypeConversions.toUint16(chunk, 0);
         final int num = BLETypeConversions.toUint16(chunk, 2);
 
@@ -112,6 +122,7 @@ public class XiaomiActivityFileFetcher {
         mBuffer = new ByteArrayOutputStream();
 
         if (data.length < 13) {
+            filesFailed++;
             LOG.warn("Activity data length of {} is too short", data.length);
             // FIXME this may mess up the order.. maybe we should just abort
             triggerNextFetch();
@@ -122,6 +133,7 @@ public class XiaomiActivityFileFetcher {
         final int expectedCrc32 = BLETypeConversions.toUint32(data, data.length - 4);
 
         if (arrCrc32 != expectedCrc32) {
+            filesFailed++;
             LOG.warn(
                     "Invalid activity data checksum: got {}, expected {}",
                     String.format("%08X", arrCrc32),
@@ -144,14 +156,10 @@ public class XiaomiActivityFileFetcher {
 
         dumpBytesToExternalStorage(fileId, data);
 
-        if (!XiaomiPreferences.keepActivityDataOnDevice(mHealthService.getSupport().getDevice())) {
-            LOG.debug("Acking recorded data {}", fileId);
-            // TODO is this too early?
-            mHealthService.ackRecordedData(fileId);
-        }
 
         final XiaomiActivityParser activityParser = XiaomiActivityParser.create(fileId);
         if (activityParser == null) {
+            filesFailed++;
             LOG.warn("Failed to find parser for {}", fileId);
             triggerNextFetch();
             return;
@@ -159,15 +167,26 @@ public class XiaomiActivityFileFetcher {
 
         try {
             if (activityParser.parse(mHealthService.getSupport().getContext(), mHealthService.getSupport().getDevice(), fileId, data)) {
+                filesProcessed++;
+                final GBDevice device = mHealthService.getSupport().getDevice();
+                if (device.getType() == DeviceType.MIBAND11) {
+                    GBApplication.getDeviceSpecificSharedPrefs(device.getAddress()).edit()
+                            .putLong("myband_last_saved", System.currentTimeMillis()).apply();
+                }
                 LOG.info("Successfully parsed {}", fileId);
+                if (!XiaomiPreferences.keepActivityDataOnDevice(mHealthService.getSupport().getDevice())) {
+                    mHealthService.ackRecordedData(fileId);
+                }
             } else if (data != null && data.length <= 16) {
                 // Indoor / no-fix placeholder (13-byte GPS_TRACK shell) — parser already logged
                 // the no-samples reason. Avoid the WARN-level "Failed to parse".
                 LOG.info("Skipped empty placeholder {}", fileId);
             } else {
+                filesFailed++;
                 LOG.warn("Failed to parse {}", fileId);
             }
         } catch (final Exception ex) {
+            filesFailed++;
             LOG.error("Exception while parsing {}", fileId, ex);
         }
 
@@ -184,6 +203,7 @@ public class XiaomiActivityFileFetcher {
         isFetching = false;
         queueHeld.set(false);
         if (wasFetching) {
+            recordBand11Transfer(filesFailed > 0 ? "Completed with file errors" : "Completed");
             mHealthService.getSupport().getDevice().unsetBusyTask();
             GB.signalActivityDataFinish(mHealthService.getSupport().getDevice());
             GB.updateTransferNotification(null, "", false, 100, mHealthService.getSupport().getContext());
@@ -210,12 +230,26 @@ public class XiaomiActivityFileFetcher {
         if (!isFetching) {
             // Currently not fetching anything, fetch the next
             isFetching = true;
+            filesProcessed = 0;
+            filesFailed = 0;
+            recordBand11Transfer("In progress");
             final XiaomiSupport support = mHealthService.getSupport();
             final Context context = support.getContext();
             GB.updateTransferNotification(context.getString(R.string.busy_task_fetch_activity_data), "", true, 0, context);
             support.getDevice().setBusyTask(R.string.busy_task_fetch_activity_data, context);
             support.getDevice().sendDeviceUpdateIntent(support.getContext());
             triggerNextFetch();
+        }
+    }
+
+    private void recordBand11Transfer(final String status) {
+        final GBDevice device = mHealthService.getSupport().getDevice();
+        if (device != null && device.getType() == DeviceType.MIBAND11) {
+            GBApplication.getDeviceSpecificSharedPrefs(device.getAddress()).edit()
+                    .putString("myband_last_sync_result", status)
+                    .putInt("myband_files_processed", filesProcessed)
+                    .putInt("myband_files_failed", filesFailed)
+                    .apply();
         }
     }
 

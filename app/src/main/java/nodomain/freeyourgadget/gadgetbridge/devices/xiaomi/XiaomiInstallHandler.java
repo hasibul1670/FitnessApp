@@ -80,6 +80,11 @@ public class XiaomiInstallHandler implements InstallHandler {
             return;
         }
 
+        if (device.getType() == nodomain.freeyourgadget.gadgetbridge.model.DeviceType.MIBAND11 && helper.isFirmware()) {
+            installActivity.setInfoText(mContext.getString(R.string.myband_firmware_disabled));
+            installActivity.setInstallEnabled(false);
+            return;
+        }
         final GenericItem installItem = new GenericItem();
         if (helper.isWatchface()) {
             installItem.setIcon(R.drawable.ic_watchface);

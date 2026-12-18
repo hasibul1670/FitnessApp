@@ -211,6 +211,19 @@ public class PermissionsUtils {
                     activity.getString(R.string.permission_query_all_packages_title),
                     activity.getString(R.string.permission_query_all_packages_summary)));
         }
+        if (BuildConfig.FLAVOR.equals("mainline")) {
+            final Set<String> setupPermissions = Set.of(
+                    Manifest.permission.BLUETOOTH,
+                    Manifest.permission.BLUETOOTH_ADMIN,
+                    Manifest.permission.BLUETOOTH_SCAN,
+                    Manifest.permission.BLUETOOTH_CONNECT,
+                    Manifest.permission.POST_NOTIFICATIONS
+            );
+            permissionsList.removeIf(permission ->
+                    !setupPermissions.contains(permission.permission())
+                            && !(Build.VERSION.SDK_INT <= Build.VERSION_CODES.R
+                            && Manifest.permission.ACCESS_FINE_LOCATION.equals(permission.permission())));
+        }
         return permissionsList;
     }
 

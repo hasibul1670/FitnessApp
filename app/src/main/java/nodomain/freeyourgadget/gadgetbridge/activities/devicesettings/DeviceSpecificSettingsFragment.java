@@ -592,6 +592,17 @@ public class DeviceSpecificSettingsFragment extends AbstractPreferenceFragment i
         });
     }
 
+    @Override
+    public void onDisplayPreferenceDialog(@NonNull final Preference preference) {
+        if (device != null
+                && device.getType() == nodomain.freeyourgadget.gadgetbridge.model.DeviceType.MIBAND11
+                && DeviceSettingsPreferenceConst.PREF_AUTH_KEY.equals(preference.getKey())) {
+            startActivity(nodomain.freeyourgadget.gadgetbridge.activities.AuthKeyActivity.editBand11Key(requireContext(), device));
+            return;
+        }
+        super.onDisplayPreferenceDialog(preference);
+    }
+
     private void setChangeListener(final String rootKey) {
         final DeviceCoordinator coordinator = device.getDeviceCoordinator();
 

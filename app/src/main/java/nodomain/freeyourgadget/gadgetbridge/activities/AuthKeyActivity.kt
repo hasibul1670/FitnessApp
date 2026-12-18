@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.core.content.edit
 import androidx.core.net.toUri
@@ -14,7 +15,10 @@ import nodomain.freeyourgadget.gadgetbridge.R
 import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSettingsPreferenceConst
 import nodomain.freeyourgadget.gadgetbridge.databinding.ActivityAuthKeyBinding
 import nodomain.freeyourgadget.gadgetbridge.devices.DeviceCoordinator
+import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDeviceCandidate
+import nodomain.freeyourgadget.gadgetbridge.devices.xiaomi.watches.MiBand11Coordinator
+import nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.Band11Credentials
 import nodomain.freeyourgadget.gadgetbridge.util.DeviceHelper
 import nodomain.freeyourgadget.gadgetbridge.util.GB
 import nodomain.freeyourgadget.gadgetbridge.util.kotlin.getParcelableCompat
@@ -36,7 +40,11 @@ class AuthKeyActivity : AbstractGBActivity() {
             coordinator = DeviceHelper.getInstance().resolveDeviceType(candidate).deviceCoordinator
         }
 
-        if (deviceCandidate == null || coordinator == null) {
+        val existingBand = intent.getParcelableCompat<GBDevice>(EXTRA_BAND)
+        if (existingBand != null) coordinator = existingBand.deviceCoordinator
+        val band11 = coordinator is MiBand11Coordinator
+        val address = existingBand?.address ?: deviceCandidate?.macAddress
+        if (address == null || coordinator == null) {
             Toast.makeText(this, "Device info missing", Toast.LENGTH_LONG).show()
             finish()
             return
@@ -44,7 +52,7 @@ class AuthKeyActivity : AbstractGBActivity() {
 
         title = getString(
             R.string.auth_key_activity_title_for,
-            deviceCandidate?.name ?: getString(R.string.devicetype_unknown)
+            existingBand?.name ?: deviceCandidate?.name ?: getString(R.string.devicetype_unknown)
         )
 
         // Some devices need a second credential alongside the auth key - eg. Wear OS watches,
@@ -59,7 +67,15 @@ class AuthKeyActivity : AbstractGBActivity() {
             }
         }
 
-        deviceCandidate?.macAddress?.let { macAddress ->
+        if (band11) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            binding.authKeyEditText.isSaveEnabled = false
+            binding.authKeyEditText.inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                binding.authKeyEditText.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+            }
+            binding.authKeyExplanationText.setText(R.string.myband_key_instructions)
+        } else deviceCandidate?.macAddress?.let { macAddress ->
             val sharedPrefs = GBApplication.getDeviceSpecificSharedPrefs(macAddress)
             val authKey = sharedPrefs.getString(DeviceSettingsPreferenceConst.PREF_AUTH_KEY, "")
             if (authKey?.isNotEmpty() == true) {
@@ -93,21 +109,28 @@ class AuthKeyActivity : AbstractGBActivity() {
                 binding.secondaryAuthKeyInputLayout.error = null
             }
 
-            if (coordinator?.validateAuthKey(authKey) == true) {
-                // Save the auth key
-                deviceCandidate?.macAddress?.let { macAddress ->
-                    val sharedPrefs = GBApplication.getDeviceSpecificSharedPrefs(macAddress)
+            val valid = if (band11) Band11Credentials.isValid(authKey) else coordinator?.validateAuthKey(authKey) == true
+            if (valid) {
+                if (band11) {
+                    try {
+                        Band11Credentials.save(this, address, authKey)
+                    } catch (_: Exception) {
+                        binding.authKeyInputLayout.error = getString(R.string.myband_key_save_error)
+                        return@setOnClickListener
+                    }
+                    binding.authKeyEditText.text?.clear()
+                    if (existingBand != null) {
+                        Toast.makeText(this, R.string.myband_key_saved, Toast.LENGTH_LONG).show()
+                    }
+                } else {
+                    val sharedPrefs = GBApplication.getDeviceSpecificSharedPrefs(address)
                     sharedPrefs.edit { putString(DeviceSettingsPreferenceConst.PREF_AUTH_KEY, authKey) }
                     secondaryAuthKeyPref?.let { pref ->
                         sharedPrefs.edit { putString(pref, secondaryAuthKey) }
                     }
                 }
 
-                // Return the auth key and candidate to the calling activity
-                val resultIntent = Intent().apply {
-                    putExtra(EXTRA_AUTH_KEY_RESULT, authKey)
-                    putExtra(EXTRA_DEVICE_CANDIDATE_RESULT, deviceCandidate)
-                }
+                val resultIntent = Intent().putExtra(EXTRA_DEVICE_CANDIDATE_RESULT, deviceCandidate)
                 setResult(RESULT_OK, resultIntent)
                 finish()
             } else {
@@ -144,7 +167,11 @@ class AuthKeyActivity : AbstractGBActivity() {
 
     companion object {
         const val EXTRA_DEVICE_CANDIDATE = "EXTRA_DEVICE_CANDIDATE_FOR_AUTH"
-        const val EXTRA_AUTH_KEY_RESULT = "EXTRA_AUTH_KEY_RESULT"
+        private const val EXTRA_BAND = "myband.existingBand"
+
+        @JvmStatic
+        fun editBand11Key(context: Context, device: GBDevice): Intent =
+            Intent(context, AuthKeyActivity::class.java).putExtra(EXTRA_BAND, device)
         const val EXTRA_DEVICE_CANDIDATE_RESULT = "EXTRA_DEVICE_CANDIDATE_RESULT"
 
         fun newIntent(context: Context, deviceCandidate: GBDeviceCandidate): Intent {

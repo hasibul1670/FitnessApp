@@ -5041,13 +5041,17 @@
 
     <string-array name="pref_main_screens_items">
         <item>@string/bottom_nav_dashboard</item>
+        <item>@string/myband_health</item>
         <item>@string/bottom_nav_workouts</item>
         <item>@string/bottom_nav_devices</item>
+        <item>@string/myband_settings</item>
     </string-array>
     <string-array name="pref_main_screens_items_values">
         <item>dashboard</item>
+        <item>health</item>
         <item>workouts</item>
         <item>devices</item>
+        <item>settings</item>
     </string-array>
 
     <string-array name="prefs_pebble_app_stores">

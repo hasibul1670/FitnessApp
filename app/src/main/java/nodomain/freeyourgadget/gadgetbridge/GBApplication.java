@@ -268,7 +268,7 @@ public class GBApplication extends Application {
         Weather.initializeCache(new WeatherCacheManager(getCacheDir(), prefs.getBoolean("cache_weather", true)));
 
         deviceManager = new DeviceManager(this);
-        String language = prefs.getString("language", "default");
+        String language = prefs.getString("language", BuildConfig.FLAVOR.equals("mainline") ? "en" : "default");
         setLanguage(language);
 
         deviceService = createDeviceService();
@@ -513,6 +513,7 @@ public class GBApplication extends Application {
         if (deviceIdentifier == null || deviceIdentifier.length() < 1) {
             return;
         }
+        nodomain.freeyourgadget.gadgetbridge.service.devices.xiaomi.Band11Credentials.delete(context, deviceIdentifier.toString());
         context.getSharedPreferences("devicesettings_" + deviceIdentifier.toString().toUpperCase(Locale.ROOT), Context.MODE_PRIVATE).edit().clear().apply();
     }
 

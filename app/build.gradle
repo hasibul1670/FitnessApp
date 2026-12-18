@@ -134,7 +134,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "nodomain.freeyourgadget.gadgetbridge"
+        applicationId "com.personal.myband"
 
         // Note: update toolchain.languageVersion when changing targetSdk
         //noinspection OldTargetApi
@@ -143,8 +143,8 @@ android {
         minSdk = 23
 
         // Note: always bump BOTH versionCode and versionName!
-        versionName "2026.11.1"
-        versionCode 257
+        versionName "1.0.0"
+        versionCode 10000
         vectorDrawables.useSupportLibrary = true
         buildConfigField "String", "GIT_HASH_SHORT", "\"${getGitHashShort()}\""
         buildConfigField "String", "GIT_DIRTY_STATUS", "\"${getGitDirtyFlag()}\""
@@ -202,10 +202,10 @@ android {
     }
 
     buildTypes {
-        //debug {
-        //    minifyEnabled true
-        //    proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
-        //}
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
 
         release {
             minifyEnabled true

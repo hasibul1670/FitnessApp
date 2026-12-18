@@ -54,6 +54,7 @@ import javax.crypto.spec.SecretKeySpec;
 import nodomain.freeyourgadget.gadgetbridge.GBApplication;
 import nodomain.freeyourgadget.gadgetbridge.R;
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
+import nodomain.freeyourgadget.gadgetbridge.model.DeviceType;
 import nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.Account;
 import nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.Auth;
 import nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.CompanionDevice;
@@ -73,6 +74,7 @@ public class XiaomiAuthService extends AbstractXiaomiService {
 
     private boolean encryptionInitialized = false;
     private boolean checkDecryptionMac = true;
+    private boolean band11ChallengeVerified;
 
     private final byte[] secretKey = new byte[16];
     private final byte[] nonce = new byte[16];
@@ -92,7 +94,27 @@ public class XiaomiAuthService extends AbstractXiaomiService {
     protected void startEncryptedHandshake() {
         encryptionInitialized = false;
 
-        System.arraycopy(getSecretKey(getSupport().getDevice()), 0, secretKey, 0, 16);
+        final GBDevice device = getSupport().getDevice();
+        if (device.getType() == DeviceType.MIBAND11) {
+            band11ChallengeVerified = false;
+            Arrays.fill(secretKey, (byte) 0);
+            GBApplication.getDeviceSpecificSharedPrefs(device.getAddress()).edit()
+                    .putLong("myband_auth_attempt", System.currentTimeMillis())
+                    .putString("myband_auth_status", "Waiting for band")
+                    .apply();
+            final String saved = Band11Credentials.load(getSupport().getContext(), device.getAddress());
+            if (saved == null) {
+                recordBand11AuthStatus("Key unavailable");
+                getSupport().reportPairingError(getSupport().getContext().getString(R.string.myband_key_missing), true);
+                GBApplication.deviceService(device).disconnect();
+                return;
+            }
+            final byte[] key = GB.hexStringToByteArray(saved);
+            System.arraycopy(key, 0, secretKey, 0, secretKey.length);
+            Arrays.fill(key, (byte) 0);
+        } else {
+            System.arraycopy(getSecretKey(device), 0, secretKey, 0, 16);
+        }
         new SecureRandom().nextBytes(nonce);
 
         final String deviceId = getDevicePrefs().getString(PREF_XIAOMI_DEVICE_ID, "").trim();
@@ -100,6 +122,12 @@ public class XiaomiAuthService extends AbstractXiaomiService {
     }
 
     protected void startClearTextHandshake() {
+        final GBDevice device = getSupport().getDevice();
+        if (device.getType() == DeviceType.MIBAND11) {
+            getSupport().reportPairingError(getSupport().getContext().getString(R.string.myband_transport_required), true);
+            GBApplication.deviceService(device).disconnect();
+            return;
+        }
         final var auth = Account.newBuilder()
                 .setUserId(getUserId(getSupport().getDevice()))
                 .build();
@@ -134,6 +162,7 @@ public class XiaomiAuthService extends AbstractXiaomiService {
 
                 if (command == null) {
                     getSupport().reportPairingError(getSupport().getContext().getString(R.string.authentication_failed_check_key), true);
+                    recordBand11AuthStatus("Band challenge failed");
                     LOG.error("handleWatchNonce returned null, disconnecting");
                     final GBDevice device = getSupport().getDevice();
 
@@ -144,13 +173,20 @@ public class XiaomiAuthService extends AbstractXiaomiService {
                     return;
                 }
 
+                band11ChallengeVerified = true;
                 getSupport().sendCommand("auth step 2", command);
                 break;
             }
 
             case CMD_AUTH:
             case CMD_SEND_USERID: {
-                if (cmd.getSubtype() == CMD_AUTH || cmd.getAuth().getStatus() == 1) {
+                final GBDevice target = getSupport().getDevice();
+                final boolean band11 = target != null && target.getType() == DeviceType.MIBAND11;
+                final boolean authenticated = band11
+                        ? cmd.getSubtype() == CMD_AUTH && band11ChallengeVerified
+                        : cmd.getSubtype() == CMD_AUTH || cmd.getAuth().getStatus() == 1;
+                if (authenticated) {
+                    recordBand11AuthStatus("Authenticated with Xiaomi encryption");
                     encryptionInitialized = cmd.getSubtype() == CMD_AUTH;
 
                     LOG.info("Authenticated, further communications are {}", encryptionInitialized ? "encrypted" : "in plaintext");
@@ -159,6 +195,7 @@ public class XiaomiAuthService extends AbstractXiaomiService {
 
                     getSupport().onAuthSuccess();
                 } else {
+                    recordBand11AuthStatus("Authentication rejected");
                     LOG.warn("Authentication failed, subtype={}, status={}", cmd.getSubtype(), cmd.getStatus());
                     getSupport().reportPairingError(getSupport().getContext().getString(R.string.authentication_failed_check_key), true);
 
@@ -171,6 +208,14 @@ public class XiaomiAuthService extends AbstractXiaomiService {
             }
             default:
                 LOG.warn("Unknown auth payload subtype {}", cmd.getSubtype());
+        }
+    }
+
+    private void recordBand11AuthStatus(final String status) {
+        final GBDevice device = getSupport().getDevice();
+        if (device != null && device.getType() == DeviceType.MIBAND11) {
+            GBApplication.getDeviceSpecificSharedPrefs(device.getAddress()).edit()
+                    .putString("myband_auth_status", status).apply();
         }
     }
 
@@ -209,10 +254,6 @@ public class XiaomiAuthService extends AbstractXiaomiService {
         System.arraycopy(step2hmac, 32, decryptionNonce, 0, 4);
         System.arraycopy(step2hmac, 36, encryptionNonce, 0, 4);
 
-        LOG.debug("decryptionKey: {}", GB.hexdump(decryptionKey));
-        LOG.debug("encryptionKey: {}", GB.hexdump(encryptionKey));
-        LOG.debug("decryptionNonce: {}", GB.hexdump(decryptionNonce));
-        LOG.debug("encryptionNonce: {}", GB.hexdump(encryptionNonce));
 
         final byte[] decryptionConfirmation = hmacSHA256(decryptionKey, ArrayUtils.addAll(deviceVerify.getNonce().toByteArray(), nonce));
         if (!Arrays.equals(decryptionConfirmation, deviceVerify.getHmac().toByteArray())) {
