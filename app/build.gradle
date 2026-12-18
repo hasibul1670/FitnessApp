@@ -145,6 +145,7 @@ android {
         // Note: always bump BOTH versionCode and versionName!
         versionName "1.0.0"
         versionCode 10000
+        testInstrumentationRunner 'nodomain.freeyourgadget.gadgetbridge.test.Band11KeystoreInstrumentation'
         vectorDrawables.useSupportLibrary = true
         buildConfigField "String", "GIT_HASH_SHORT", "\"${getGitHashShort()}\""
         buildConfigField "String", "GIT_DIRTY_STATUS", "\"${getGitDirtyFlag()}\""
