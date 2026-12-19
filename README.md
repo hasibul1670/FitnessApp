@@ -2,6 +2,8 @@
 
 ZenPulse is a fitness companion for the **Xiaomi Smart Band 11 CN**. It brings daily activity, health readings, workout history, and a customizable watch face studio into one Android app. Your synced fitness history is stored on your phone.
 
+**Hasibul Islam** · [hasibul.dcc@gmail.com](mailto:hasibul.dcc@gmail.com) · [Portfolio](https://hasibul-islam365.netlify.app/)
+
 ## Fitness at a glance
 
 - **Home** shows today's steps, active calories, heart rate, and SpO₂. Readings appear as the band sends them or when sync retrieves a new measurement.

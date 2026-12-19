@@ -81,7 +81,7 @@ Please see the [Features](https://gadgetbridge.org/basics/features/) page on the
 
 ## Contribute
 
-See CONTRIBUTING.md for the contribution policy of Gadgetbridge.
+See the [upstream Gadgetbridge contribution policy](https://codeberg.org/Freeyourgadget/Gadgetbridge/src/tag/2026.11.1/CONTRIBUTING.md).
 
 Contributions are welcome, be it feedback, bug reports, documentation, translation, research or code. Feel free to work
 on any of the open [issues](https://codeberg.org/Freeyourgadget/Gadgetbridge/issues);
@@ -115,7 +115,7 @@ Alternatively you may use the standard logcat functionality to access the log.
 
 ## Code Licenses
 
-* Gadgetbridge is licensed under the [AGPLv3](LICENSE)
+* Gadgetbridge is licensed under the [AGPLv3](legal/LICENSE)
 * Files in app/src/main/java/net/osmand/ and app/src/main/aidl/net/osmand/ are taken from the [OsmAnd](https://osmand.net/) project, licensed under the GPLv3 by OsmAnd BV
 * Files in app/src/main/java/net/e175/klaus/solarpositioning are taken from the [klausbrunner/solarpositioning](https://github.com/klausbrunner/solarpositioning) project, licensed under the MIT license by Klaus A. Brunner
 * Files in app/src/main/java/org/bouncycastle are taken from the [Bouncy Castle](https://www.bouncycastle.org/java.html) project, licensed under the MIT license by The Legion of the Bouncy Castle Inc.

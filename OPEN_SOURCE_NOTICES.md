@@ -2,8 +2,8 @@
 
 ZenPulse is a modified build of Gadgetbridge 2026.11.1, licensed under GNU Affero General Public License v3 or later. The upstream application source, generated-source definitions and changes are provided in this repository. Keep this complete source tree and license with any distribution of the build.
 
-- [AGPL licence](LICENSE)
-- [Artwork licence and attribution](LICENSE.artwork)
+- [AGPL licence](legal/LICENSE)
+- [Artwork licence and attribution](legal/LICENSE.artwork)
 - [Upstream contributors](CONTRIBUTORS.rst)
 - [Upstream tagged release](https://codeberg.org/Freeyourgadget/Gadgetbridge/releases/tag/2026.11.1)
 - [Pinned dependencies](gradle/libs.versions.toml)
