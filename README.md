@@ -1,23 +1,30 @@
 # ZenPulse
 
-A private Android companion for Xiaomi Smart Band 11, based on Gadgetbridge 2026.11.1. ZenPulse saves activity and workout history locally and uses the Xiaomi protocol engine for discovery, authentication, background communication and band controls. Band 11 CN behavior requires the physical validation described below.
+ZenPulse is a fitness companion for the **Xiaomi Smart Band 11 CN**. It brings daily activity, health readings, workout history, and a customizable watch face studio into one Android app. Your synced fitness history is stored on your phone.
 
-- **Install** — [Installation](INSTALLATION.md), [pairing](DEVICE_PAIRING_GUIDE.md), [authentication](AUTHENTICATION_SETUP.md), and [Samsung background setup](SAMSUNG_SETUP.md).
-- **Validate** — [Compatibility matrix](FEATURE_COMPATIBILITY_MATRIX.md), [test report and hardware procedure](TEST_REPORT.md), and [known limitations](KNOWN_LIMITATIONS.md).
-- **Develop** — [Architecture](ARCHITECTURE.md), [progress](DEVELOPMENT_PROGRESS.md), [changelog](CHANGELOG.md), and [licence notices](OPEN_SOURCE_NOTICES.md).
+## Fitness at a glance
 
-## Branding
+- **Home** shows today's steps, active calories, heart rate, and SpO₂. Readings appear as the band sends them or when sync retrieves a new measurement.
+- **Health and Workouts** give you a place to explore your recorded measurements and review past sessions.
+- **Band sync** runs when you open ZenPulse and every minute while the app is open and the band is ready. Tap **Sync now** to refresh manually.
+- **Themes** include light, dark, minimal dark, and AMOLED.
 
-[Brand guidelines](ZENPULSE_BRAND_GUIDELINES.md) · [Android design system](ZENPULSE_DESIGN_SYSTEM.md) · [Logo assets](LOGO_ASSET_GUIDE.md) · [Visual testing](UI_VISUAL_TEST_REPORT.md)
+## ZenPulse Studio
 
-## Build
+Browse **60 offline watch faces** across fitness, dark, and light collections. Open a face to preview it, adjust text size, switch between 12-hour and 24-hour time, or choose a pure black or white background. Tap **Save & Install** to send your design to the band.
 
-Install JDK 21 and the Android SDK packages `platforms;android-37.0`, `build-tools;36.0.0`, and `build-tools;37.0.0`. Open the repository root in Android Studio and use the `mainlineDebug` variant. In PowerShell, set `JAVA_HOME` and `ANDROID_HOME` to the installed locations or pass the tool locations to the signing script.
+![A grid of ZenPulse fitness, dark, and light watch faces](watchface-studio/contact-sheet.png)
+
+## Get started
+
+Install the signed ZenPulse APK on your Android phone, pair your Smart Band 11 CN, and open **Home → ZenPulse Studio** to try a face. Use the guides for [installation](INSTALLATION.md), [pairing](DEVICE_PAIRING_GUIDE.md), and [watch face setup](watchface-studio/WATCH_FACE_INSTALLATION_GUIDE.md).
+
+## Build the Android app
+
+Use JDK 21 and the Android SDK platform 37 with build tools 36.0.0 and 37.0.0. Open the repository in Android Studio and select the `mainlineDebug` variant, or build it from PowerShell.
 
 ```powershell
-.\gradlew.bat :app:assembleMainlineDebug :app:assembleMainlineRelease
-.\gradlew.bat :app:testMainlineDebugUnitTest :app:lintMainlineDebug
-.\tools\build-myband.ps1 -SkipBuild
+.\gradlew.bat :app:assembleMainlineDebug
 ```
 
-The last command verifies and copies APKs to `result`. Run the script without `-SkipBuild` to assemble and package both builds in one command. See [signing key management](SIGNING_KEY_MANAGEMENT.md) before moving the project or making future release builds.
+See the [architecture](ARCHITECTURE.md), [Android design system](ZENPULSE_DESIGN_SYSTEM.md), and [changelog](CHANGELOG.md).

@@ -1,3 +1,5 @@
-# Android implementation
+# ZenPulse Android design
 
-Android uses the roles in [zenpulse_tokens.xml](../../app/src/main/res/values/zenpulse_tokens.xml) and the inherited Material templates. See the [design system](../../ZENPULSE_DESIGN_SYSTEM.md) for typography, spacing and state.
+ZenPulse uses a mint accent, clear metric typography, and Material components across its fitness dashboard and watch face studio. The same layout works across light, dark, minimal dark, and AMOLED themes.
+
+See the [visual guidelines](../../ZENPULSE_DESIGN_SYSTEM.md), [Android color roles](../../app/src/main/res/values/zenpulse_tokens.xml), and [logo assets](../logo).
