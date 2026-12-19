@@ -31,7 +31,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Gadgetbridge"
+rootProject.name = "ZenPulse"
 
 include(":app")
 include(":GBDaoGenerator")
