@@ -15,7 +15,21 @@ ZenPulse is a fitness companion for the **Xiaomi Smart Band 11 CN**. It brings d
 
 Browse **60 offline watch faces** across fitness, dark, and light collections. Open a face to preview it, adjust text size, switch between 12-hour and 24-hour time, or choose a pure black or white background. Tap **Save & Install** to send your design to the band.
 
-![A grid of ZenPulse fitness, dark, and light watch faces](watchface-studio/contact-sheet.png)
+<p align="center">
+  <img src="app/src/main/assets/watchfaces/dark/d01.png" alt="Pure Black watch face" width="105">
+  <img src="app/src/main/assets/watchfaces/dark/d12.png" alt="Berry Voltage watch face" width="105">
+  <img src="app/src/main/assets/watchfaces/fitness/f11.png" alt="Track Ready watch face" width="105">
+  <img src="app/src/main/assets/watchfaces/fitness/f14.png" alt="Energy Sprint watch face" width="105">
+  <img src="app/src/main/assets/watchfaces/fitness/f15.png" alt="Endurance watch face" width="105">
+</p>
+
+<p align="center">
+  <img src="app/src/main/assets/watchfaces/white/w01.png" alt="Pure White watch face" width="105">
+  <img src="app/src/main/assets/watchfaces/white/w11.png" alt="Sky Paper watch face" width="105">
+  <img src="app/src/main/assets/watchfaces/white/w13.png" alt="Mint Studio watch face" width="105">
+  <img src="app/src/main/assets/watchfaces/white/w14.png" alt="Peach Arc watch face" width="105">
+  <img src="app/src/main/assets/watchfaces/white/w15.png" alt="Lilac Sheet watch face" width="105">
+</p>
 
 ## Get started
 
