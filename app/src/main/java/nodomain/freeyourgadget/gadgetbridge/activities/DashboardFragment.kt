@@ -82,17 +82,25 @@ import nodomain.freeyourgadget.gadgetbridge.widgets.WidgetGrid
 import java.time.ZoneId
 import java.util.Date
 import android.widget.LinearLayout
-import android.text.SpannableString
-import android.text.style.ForegroundColorSpan
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import nodomain.freeyourgadget.gadgetbridge.activities.fitness.FitnessActivity
+import nodomain.freeyourgadget.gadgetbridge.activities.fitness.FitnessBandData
+import nodomain.freeyourgadget.gadgetbridge.activities.fitness.FitnessStepsChart
+import nodomain.freeyourgadget.gadgetbridge.activities.fitness.FitnessData
+import nodomain.freeyourgadget.gadgetbridge.activities.fitness.FitnessDay
+import nodomain.freeyourgadget.gadgetbridge.activities.fitness.FitnessGoalNotifications
+import nodomain.freeyourgadget.gadgetbridge.activities.fitness.distanceText
+import nodomain.freeyourgadget.gadgetbridge.activities.fitness.number
 import nodomain.freeyourgadget.gadgetbridge.activities.dashboard.GoalRingsView
-import nodomain.freeyourgadget.gadgetbridge.model.ActivityUser
-import nodomain.freeyourgadget.gadgetbridge.model.DailyTotals
 import nodomain.freeyourgadget.gadgetbridge.widgets.WidgetDataScope
 import java.text.NumberFormat
 import java.time.LocalDate
-import java.util.GregorianCalendar
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /**
  * Hosts the widget grid: date header, calendar/settings menu, and the grid the [DashboardGridBinder] renders the
@@ -143,17 +151,20 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
         viewModel.onSettingsClosed()
     }
 
-    private data class HomeHealth(val steps: Long? = null, val calories: Long? = null,
-                                  val heart: Int? = null, val oxygen: Int? = null)
+    private data class HomeHealth(val fitness: FitnessDay = FitnessDay(), val heart: Int? = null,
+                                  val oxygen: Int? = null)
     private var dailyHealth = HomeHealth()
-    private var liveHealth = HomeHealth()
+    private var liveHeart: Int? = null
+    private var liveHeartDate: LocalDate? = null
     private var liveBand: GBDevice? = null
+    private var fitnessSyncJob: Job? = null
 
     private fun updateLiveBand() {
         val band = PersonalSectionsFragment.savedBand()?.takeIf { it.state == State.INITIALIZED }
         if (band?.address == liveBand?.address) return
         liveBand?.let { GBApplication.deviceService(it).onEnableRealtimeSteps(false) }
-        liveHealth = HomeHealth()
+        liveHeart = null
+        liveHeartDate = null
         liveBand = band
         band?.let { GBApplication.deviceService(it).onEnableRealtimeSteps(true) }
     }
@@ -163,15 +174,15 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
             when (intent.action) {
                 "nodomain.freeyourgadget.gadgetbridge.band11.TODAY" -> {
                     if (liveBand?.address != intent.getDevice()?.address || liveBand == null) return
-                    liveHealth = HomeHealth(
-                        intent.getIntExtra("steps", -1).takeIf { it >= 0 }?.toLong() ?: liveHealth.steps,
-                        intent.getIntExtra("calories", -1).takeIf { it >= 0 }?.toLong() ?: liveHealth.calories,
-                        intent.getIntExtra("heartRate", 0).takeIf { it in 20..250 } ?: liveHealth.heart,
-                    )
+                    intent.getIntExtra("heartRate", 0).takeIf { it in 20..250 }?.let {
+                        liveHeart = it
+                        liveHeartDate = LocalDate.now()
+                    }
                     if (viewModel.uiState.value.isToday) _binding?.let { displayDailyActivity(it, dailyHealth) }
                 }
                 GBApplication.ACTION_NEW_DATA -> {
                     intent.getDevice()?.let(viewModel::onNewData)
+                    renderBand()
                     renderDailyActivity(viewModel.uiState.value.date, force = true)
                 }
                 GBDevice.ACTION_DEVICE_CHANGED, DeviceManager.ACTION_DEVICES_CHANGED -> {
@@ -188,22 +199,30 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
         _binding = binding
         lastItems = emptyList()
         activityRequest = null
-        val name = getString(R.string.zenpulse_name)
-        binding.zenpulseWordmark.text = SpannableString(name).apply {
-            setSpan(ForegroundColorSpan(MaterialColors.getColor(binding.zenpulseWordmark, R.attr.tab_pill)),
-                3, name.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
         binding.dailyActivityRetry.setOnClickListener { renderDailyActivity(viewModel.uiState.value.date, force = true) }
-        val configuration = resources.configuration
-        if (configuration.screenWidthDp >= 390 && configuration.fontScale < 1.2f) {
-            binding.bandControls.orientation = LinearLayout.HORIZONTAL
+        binding.fitnessSettings.setOnClickListener { startActivity(Intent(requireContext(), FitnessActivity::class.java)) }
+        binding.fitnessHistory.setOnClickListener {
+            startActivity(Intent(requireContext(), FitnessActivity::class.java).putExtra("history", true))
         }
-        if (configuration.screenWidthDp < 350 || configuration.fontScale >= 1.3f) {
-            binding.activityOverview.orientation = LinearLayout.VERTICAL
-            binding.activityOverview.gravity = android.view.Gravity.CENTER_HORIZONTAL
-            binding.activitySummary.layoutParams = LinearLayout.LayoutParams(-1, -2).apply {
-                topMargin = (10 * resources.displayMetrics.density).toInt()
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (true) {
+                    val data = FitnessData(requireContext())
+                    if (data.automatic) syncFitness()
+                    delay(60_000)
+                }
             }
+        }
+        val configuration = resources.configuration
+        if (configuration.screenWidthDp < 350 || configuration.fontScale >= 1.3f) {
+            binding.bandInfo.orientation = LinearLayout.VERTICAL
+            binding.bandInfo.gravity = android.view.Gravity.START
+            binding.bandControls.orientation = LinearLayout.VERTICAL
+        }
+        val ringSize = ((configuration.screenWidthDp - 64).coerceIn(190, 252) * resources.displayMetrics.density).toInt()
+        binding.activityRingFrame.layoutParams = binding.activityRingFrame.layoutParams.apply {
+            width = ringSize
+            height = ringSize
         }
 
         editModeController = DashboardEditModeController(
@@ -352,7 +371,12 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
         binder.dashboardDeviceList = state.settings.deviceAddresses
         binder.timestamp = DashboardQuery.forDay(state.date).timeTo
 
-        val items = state.items.map { it.placed }
+        val items = state.items.map { it.placed }.filterNot {
+            it.instance.typeId in setOf(
+                "today", "goals", "steps", "activetime", "distance", "calories", "activecalories",
+                "trainingload", "vo2max", "last_activity", "bodyenergy",
+            )
+        }
         if (items != lastItems) {
             lastItems = items
             binder.submitItems(items)
@@ -361,6 +385,7 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
 
         binding.bandCard.visibility = if (state.editState == null) View.VISIBLE else View.GONE
         binding.activityCard.visibility = binding.bandCard.visibility
+        binding.fitnessDetails.visibility = binding.bandCard.visibility
         renderDailyActivity(state.date)
         renderDate(state, binding)
         noticesController?.submit(state.notices)
@@ -380,7 +405,9 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
         if (!force && sameRequest) return
         activityRequest = request
         activityJob?.cancel()
-        if (band == null) {
+        val data = FitnessData(requireContext())
+        val healthConnect = data.connected && !data.useBand
+        if (band == null && !healthConnect) {
             displayDailyActivity(binding, status = R.string.zenpulse_activity_pair)
             return
         }
@@ -390,36 +417,33 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
         }
         activityJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val scope = WidgetDataScope(DashboardQuery.forDay(date), listOf(band))
-                val coordinator = band.deviceCoordinator
-                val samples = scope.allSamples(band)
-                val steps = if (coordinator.supportsStepCounter(band)) {
-                    val sampleSteps = samples.sumOf { it.steps.coerceAtLeast(0).toLong() }
-                    val day = GregorianCalendar.getInstance().apply { timeInMillis = scope.dayStart * 1000 }
-                    val recordedSteps = scope.db { db ->
-                        DailyTotals.withBand11StepSummary(db, day, band, sampleSteps)
-                    }
-                    // The Band 11 stores omitted per-minute step counts as zero.
-                    recordedSteps.takeIf { it > 0 || samples.any { sample -> sample.steps >= 0 } }
-                } else null
-                val sampleCalories = if (coordinator.supportsActiveCalories(band) && samples.any { it.activeCalories >= 0 }) {
-                    samples.sumOf { it.activeCalories.coerceAtLeast(0).toLong() } / 1000
-                } else null
+                val scope = WidgetDataScope(DashboardQuery.forDay(date), listOfNotNull(band))
+                val samples = band?.let { scope.allSamples(it) }.orEmpty()
+                val day = if (healthConnect) data.cached(date) ?: FitnessDay() else FitnessBandData.read(date, band, samples)
                 val heart = samples.maxByOrNull { if (it.heartRate in 20..250) it.timestamp else Int.MIN_VALUE }
                     ?.heartRate?.takeIf { it in 20..250 }
-                val (summaryCalories, oxygen) = scope.db { db ->
+                val oxygen = if (band == null) null else scope.db { db ->
                     val session = db.daoSession
                     val end = date.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toEpochSecond() - 1
-                    val summary = nodomain.freeyourgadget.gadgetbridge.devices.XiaomiDailySummarySampleProvider(band, session)
-                        .getAllSamples(scope.dayStart * 1000, end * 1000 + 999)
-                        .mapNotNull { it.activeCalories }.maxOrNull()?.toLong()
-                    val oxygen = if (coordinator.supportsSpo2(band)) coordinator.getSpo2SampleProvider(band, session)
+                    val coordinator = band.deviceCoordinator
+                    if (coordinator.supportsSpo2(band)) coordinator.getSpo2SampleProvider(band, session)
                         ?.getAllSamples(scope.dayStart * 1000, end * 1000 + 999)?.filter { it.spo2 in 1..100 }
                         ?.maxByOrNull { it.timestamp }?.spo2 else null
-                    summary to oxygen
                 }
-                dailyHealth = HomeHealth(steps, listOfNotNull(sampleCalories, summaryCalories).maxOrNull(), heart, oxygen)
+                dailyHealth = HomeHealth(day, heart, oxygen)
                 displayDailyActivity(binding, dailyHealth)
+                if (date == LocalDate.now()) FitnessGoalNotifications.check(requireContext(), data, date, day)
+                val week = (6L downTo 0L).map { offset ->
+                    val selected = date.minusDays(offset)
+                    val count = when {
+                        offset == 0L -> day.steps
+                        healthConnect -> data.cached(selected)?.steps
+                        else -> FitnessBandData.read(selected, band).steps
+                    }
+                    selected to count
+                }
+                binding.fitnessWeekGraph.removeAllViews()
+                binding.fitnessWeekGraph.addView(FitnessStepsChart(requireContext(), week))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -431,18 +455,29 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
 
     private fun displayDailyActivity(binding: FragmentDashboardBinding, health: HomeHealth = HomeHealth(),
                                      status: Int? = null) {
-        val live = if (viewModel.uiState.value.isToday) liveHealth else HomeHealth()
-        val steps = listOfNotNull(health.steps, live.steps).maxOrNull()
-        val calories = listOfNotNull(health.calories, live.calories).maxOrNull()
-        binding.dailyHeart.text = (live.heart ?: health.heart)?.let { "$it bpm" } ?: getString(R.string.stats_empty_value)
+        val data = FitnessData(requireContext())
+        val goals = data.goals
+        val day = health.fitness
+        val steps = day.steps
+        val calories = day.calories
+        val freshHeart = liveHeart.takeIf { viewModel.uiState.value.isToday && liveHeartDate == LocalDate.now() }
+        binding.dailyHeart.text = (freshHeart ?: health.heart)?.let { "$it bpm" } ?: getString(R.string.stats_empty_value)
         binding.dailyOxygen.text = health.oxygen?.let { "$it%" } ?: getString(R.string.stats_empty_value)
-        val user = ActivityUser()
-        val stepFraction = steps?.let { count -> user.stepsGoal.takeIf { it > 0 }?.let { count.toFloat() / it } }
-        val calorieFraction = calories?.let { count -> user.caloriesBurntGoal.takeIf { it > 0 }?.let { count.toFloat() / it } }
+        val stepFraction = steps?.let { it.toFloat() / goals.steps }
+        val calorieFraction = calories?.let { it.toFloat() / goals.calories }
+        val activeSeconds = day.stepActiveSeconds ?: day.walkingSeconds ?: 0L.takeIf { steps == 0L }
+        val activeFraction = activeSeconds?.let { it.toFloat() / (goals.minutes * 60) }
         val numbers = NumberFormat.getIntegerInstance()
-        binding.dailyActivitySteps.text = steps?.let { numbers.format(it) } ?: getString(R.string.stats_empty_value)
-        binding.dailyActivityGoal.text = stepFraction?.let { getString(R.string.zenpulse_goal, NumberFormat.getPercentInstance().format(it)) }.orEmpty()
-        binding.dailyActivityGoal.visibility = if (stepFraction == null) View.GONE else View.VISIBLE
+        binding.dailyActivitySteps.text = steps?.let {
+            resources.getQuantityString(R.plurals.fitness_step_value, it.toInt(), numbers.format(it))
+        } ?: getString(R.string.stats_empty_value)
+        binding.dailyActivityTime.text = activeSeconds?.div(60)?.let {
+            resources.getQuantityString(R.plurals.fitness_minutes_value, it.toInt(), numbers.format(it))
+        }
+            ?: getString(R.string.stats_empty_value)
+        binding.dailyActivityTime.contentDescription = "${binding.dailyActivityTime.text} active time"
+        binding.dailyActivityGoal.text = "${number(goals.steps)} steps  ·  ${goals.minutes} min  ·  ${goals.calories} kcal"
+        binding.dailyActivityGoal.visibility = View.VISIBLE
         val energy = calories?.let { getString(R.string.zenpulse_energy, numbers.format(it)) }
         binding.dailyActivityCalories.text = energy ?: getString(R.string.stats_empty_value)
         binding.dailyActivityCalories.contentDescription = if (energy != null && calorieFraction != null) {
@@ -453,23 +488,45 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
         binding.dailyActivityStatus.text = status?.let { getString(it) }.orEmpty()
         binding.dailyActivityStatus.visibility = if (status == null) View.GONE else View.VISIBLE
         binding.dailyActivityRetry.visibility = if (status == R.string.zenpulse_activity_error) View.VISIBLE else View.GONE
-        binding.dailyActivityRings.setRings(listOf(
-            GoalRingsView.Ring(MaterialColors.getColor(binding.dailyActivityRings, R.attr.tab_pill), stepFraction ?: -1f),
-            GoalRingsView.Ring(MaterialColors.getColor(binding.dailyActivityRings, R.attr.zenpulseCalories), calorieFraction ?: -1f),
-        ))
+        val meters = day.meters ?: data.estimatedDistance(steps)
+        val distance = distanceText(meters, data.showMeters, day.meters == null)
+        val distanceGoal = distanceText(goals.meters.toDouble(), data.showMeters, false)
+        binding.fitnessDailyMetrics.text = getString(R.string.fitness_distance_goal, distance, distanceGoal)
+        binding.fitnessSource.text = data.sourceName()
+        val ringColors = listOf(R.color.zenpulse_ring_steps, R.color.zenpulse_ring_time, R.color.zenpulse_ring_calories)
+            .map { androidx.core.content.ContextCompat.getColor(requireContext(), it) }
+        val surface = MaterialColors.getColor(binding.activityCard, com.google.android.material.R.attr.colorSurfaceContainerLow)
+        val neutral = MaterialColors.getColor(binding.activityCard, com.google.android.material.R.attr.colorOnSurface)
+        listOf(binding.dailyActivitySteps, binding.dailyActivityTime, binding.dailyActivityCalories)
+            .zip(ringColors).forEach { (label, color) ->
+                label.setTextColor(if (androidx.core.graphics.ColorUtils.calculateContrast(color, surface) >= 4.5) color else neutral)
+            }
+        binding.dailyActivityRings.setRings(ringColors.zip(listOf(stepFraction, activeFraction, calorieFraction))
+            .map { (color, fraction) -> GoalRingsView.Ring(color, fraction ?: -1f) })
     }
 
     private fun renderBand() {
         val binding = _binding ?: return
         val band = PersonalSectionsFragment.savedBand()
+        val fitnessSource = FitnessData(requireContext())
+        val synced = if (fitnessSource.connected && !fitnessSource.useBand) fitnessSource.lastSync
+            else PersonalSectionsFragment.lastSaved(band)
+        binding.bandLastSaved.visibility = View.VISIBLE
+        binding.bandLastSaved.text = if (synced > 0) {
+            val local = Instant.ofEpochMilli(synced).atOffset(ZoneOffset.ofHours(6))
+            val timestamp = DateTimeFormatter.ofPattern("dd MMM yyyy · h:mm a", Locale.ENGLISH).format(local)
+            getString(R.string.fitness_sync_stamp, timestamp)
+        } else getString(R.string.fitness_no_sync)
         binding.bandStatus.setTextColor(MaterialColors.getColor(binding.bandStatus, com.google.android.material.R.attr.colorOnSurfaceVariant))
         if (band == null) {
-            binding.bandStatus.setText(R.string.myband_home_empty)
-            binding.bandLastSaved.visibility = View.GONE
+            binding.bandStatus.setText(R.string.myband_home_not_paired)
             binding.bandAction.isEnabled = true
-            binding.bandAction.setText(R.string.myband_pair)
+            val fitness = FitnessData(requireContext())
+            val viaHealthConnect = fitness.connected && !fitness.useBand
+            binding.bandAction.setText(if (viaHealthConnect) R.string.myband_sync else R.string.myband_pair)
             binding.bandAction.setOnClickListener {
-                startActivity(Intent(requireContext(), DiscoveryActivityV2::class.java))
+                if (viaHealthConnect) syncFitness(manual = true)
+                else startActivity(Intent(requireContext(), DiscoveryActivityV2::class.java))
             }
             return
         }
@@ -481,10 +538,37 @@ class DashboardFragment : Fragment(), MenuProvider, HeaderShadePage, DashboardGr
         binding.bandStatus.text = if (ready && battery in 0..100) {
             getString(R.string.myband_status_parts, state, getString(R.string.myband_battery, battery))
         } else state
-        binding.bandLastSaved.visibility = View.GONE
         binding.bandAction.isEnabled = true
         binding.bandAction.setText(R.string.myband_sync)
-        binding.bandAction.setOnClickListener { Band11ForegroundSync.requestSyncNow(band) }
+        binding.bandAction.setOnClickListener {
+            val fitness = FitnessData(requireContext())
+            if (fitness.connected && !fitness.useBand) syncFitness(manual = true)
+            else Band11ForegroundSync.requestSyncNow(band)
+        }
+    }
+
+    private fun syncFitness(manual: Boolean = false) {
+        val binding = _binding ?: return
+        val data = FitnessData(requireContext())
+        if (!data.connected || data.useBand || fitnessSyncJob?.isActive == true) return
+        fitnessSyncJob = viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val today = LocalDate.now()
+                val start = if (data.lastSync == 0L) today.minusDays(6) else today.minusDays(1)
+                if (data.sync(start, today)) {
+                    renderBand()
+                    renderDailyActivity(viewModel.uiState.value.date, force = true)
+                    if (manual && data.cached(today)?.hasData != true) {
+                        Snackbar.make(binding.root, "Mi Fitness has not exported today's activity yet.", Snackbar.LENGTH_LONG).show()
+                    }
+                }
+                else if (manual) Snackbar.make(binding.root, "Connect Mi Fitness and grant Health Connect access.", Snackbar.LENGTH_LONG).show()
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                if (manual) Snackbar.make(binding.root, "Sync unavailable. Showing saved data.", Snackbar.LENGTH_LONG).show()
+            }
+        }
     }
 
     private fun renderDate(state: DashboardUiState, binding: FragmentDashboardBinding) {

@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="fitness_settings">Fitness settings</string>
+    <string name="fitness_history">Activity history</string>
+    <string name="fitness_weekly_steps">Daily steps · last 7 days</string>
+    <string name="fitness_sync_stamp">Last sync %1$s GMT+6</string>
+    <string name="fitness_no_sync">No sync yet</string>
+    <plurals name="fitness_step_value">
+        <item quantity="one">%1$s step</item>
+        <item quantity="other">%1$s steps</item>
+    </plurals>
+    <plurals name="fitness_minutes_value">
+        <item quantity="one">%1$s min</item>
+        <item quantity="other">%1$s mins</item>
+    </plurals>
+    <string name="fitness_distance_goal">%1$s of %2$s goal</string>
     <string name="studio_edit_face">Edit face</string>
     <string name="studio_edited_name">%1$s · Edited</string>
     <string name="studio_text_size">Text size</string>

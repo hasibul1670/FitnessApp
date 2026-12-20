@@ -111,7 +111,18 @@ public class GBDaoGenerator {
             outputDir.mkdirs();
         }
 
-        final Schema schema = new Schema(160, MAIN_PACKAGE + ".entities");
+        final Schema schema = new Schema(161, MAIN_PACKAGE + ".entities");
+        final Entity fitnessDay = addEntity(schema, "ZenPulseFitnessDay");
+        fitnessDay.addStringProperty("id").primaryKey();
+        fitnessDay.addStringProperty("date").notNull();
+        fitnessDay.addStringProperty("source").notNull();
+        fitnessDay.addLongProperty("steps");
+        fitnessDay.addDoubleProperty("distanceMeters");
+        fitnessDay.addDoubleProperty("calories");
+        fitnessDay.addLongProperty("walkingSeconds");
+        fitnessDay.addDoubleProperty("walkingSpeed");
+        fitnessDay.addDoubleProperty("walkingPace");
+        fitnessDay.addLongProperty("syncedAt").notNull();
 
         final List<Entity> sampleProvidersToGenerate = new LinkedList<>();
         final List<Entity> batterySampleProvidersToGenerate = new LinkedList<>();

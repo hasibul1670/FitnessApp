@@ -13,11 +13,9 @@ import nodomain.freeyourgadget.gadgetbridge.model.ActivityKind
 import nodomain.freeyourgadget.gadgetbridge.model.ActivitySample
 import nodomain.freeyourgadget.gadgetbridge.model.ActivityUser
 import nodomain.freeyourgadget.gadgetbridge.model.DailyTotals
-import nodomain.freeyourgadget.gadgetbridge.util.DateTimeUtils
 import nodomain.freeyourgadget.gadgetbridge.util.SleepRangeUtils
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
 import java.util.Date
 import java.util.GregorianCalendar
@@ -35,8 +33,10 @@ data class DashboardQuery(
          * The query for the 24 hours that end at the end of [day].
          */
         fun forDay(day: LocalDate): DashboardQuery {
-            val timeTo = day.atTime(LocalTime.MAX).atZone(ZoneId.systemDefault()).toEpochSecond().toInt()
-            return DashboardQuery(DateTimeUtils.shiftDays(timeTo, -1), timeTo)
+            val zone = ZoneId.systemDefault()
+            val timeFrom = day.atStartOfDay(zone).toEpochSecond().toInt()
+            val timeTo = (day.plusDays(1).atStartOfDay(zone).toEpochSecond() - 1).toInt()
+            return DashboardQuery(timeFrom, timeTo)
         }
     }
 }

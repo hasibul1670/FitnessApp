@@ -1,4 +1,18 @@
 <resources>
+    <color name="zenpulse_ring_steps">#FB1150</color>
+    <color name="zenpulse_ring_time">#A6FF00</color>
+    <color name="zenpulse_ring_calories">#00D8F4</color>
+    <style name="Widget.ZenPulse.RingMetric" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">28dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textAppearance">@style/TextAppearance.ZenPulse.Metric</item>
+        <item name="autoSizeMinTextSize">12sp</item>
+        <item name="autoSizeMaxTextSize">21sp</item>
+        <item name="autoSizeStepGranularity">1sp</item>
+        <item name="autoSizeTextType">uniform</item>
+    </style>
     <color name="zenpulse_mint">#43E6BA</color>
     <color name="zenpulse_mint_ink">#006B57</color>
     <color name="zenpulse_midnight">#080E15</color>

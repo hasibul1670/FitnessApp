@@ -26,6 +26,8 @@
     <string name="myband_health_availability">Charts show readings received from your band. Availability varies with firmware and monitoring settings.</string>
     <string name="myband_pair">Pair Smart Band 11</string>
     <string name="myband_model">Xiaomi Smart Band 11</string>
+    <string name="myband_home_short_name">Band 11</string>
+    <string name="myband_home_not_paired">Band not paired</string>
     <string name="myband_sync">Sync now</string>
     <string name="myband_connect">Connect band</string>
     <string name="myband_syncing">Syncing…</string>

@@ -167,6 +167,9 @@ class PersonalSectionsFragment : Fragment() {
         }
 
         val data = list.settingsGroup(R.string.zenpulse_settings_data)
+        data.setting(R.string.fitness_settings, R.drawable.ic_health) {
+            startActivity(Intent(requireContext(), nodomain.freeyourgadget.gadgetbridge.activities.fitness.FitnessActivity::class.java))
+        }
         data.setting(R.string.myband_backups, R.drawable.ic_settings_backup_restore) {
             startActivity(Intent(requireContext(), DataManagementActivity::class.java))
         }

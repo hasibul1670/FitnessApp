@@ -135,6 +135,13 @@
     <uses-permission android:name="android.permission.health.WRITE_SKIN_TEMPERATURE" />
     <uses-permission android:name="android.permission.health.WRITE_ELEVATION_GAINED" />
     <uses-permission android:name="android.permission.health.WRITE_SPEED" />
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <uses-permission android:name="android.permission.health.READ_DISTANCE" />
+    <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_SPEED" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
     <uses-permission android:name="android.permission.health.WRITE_POWER" />
     <uses-permission android:name="android.permission.health.WRITE_EXERCISE_ROUTE" />
     <uses-permission android:name="android.permission.health.WRITE_RESPIRATORY_RATE" />
@@ -256,6 +263,9 @@
             android:name=".activities.internet.InternetFirewallActivity"
             android:label="@string/internet_firewall_title"
             android:parentActivityName=".activities.InternetHelperPreferencesActivity" />
+        <activity
+            android:name=".activities.fitness.FitnessActivity"
+            android:exported="false" />
         <activity
             android:name=".activities.preferences.HealthConnectPreferencesActivity"
             android:label="@string/healthconnect_settings"
